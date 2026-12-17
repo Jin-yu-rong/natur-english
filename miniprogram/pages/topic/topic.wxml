@@ -1,0 +1,88 @@
+<view class="page-wrap exam-page td-page">
+
+    <block wx:if="{{viewState === 'ready'}}">
+        <view class="exam-hero td-hero" style="background: linear-gradient(125deg, {{color}} 0%, {{color}} 55%, {{tint}} 190%);">
+            <view class="hero-deco hero-deco-a"></view>
+            <view class="hero-deco hero-deco-b"></view>
+            <view class="hero-top">
+                <text class="hero-tag">{{en}} · 主题专题</text>
+                <text class="hero-title">{{name}}</text>
+                <text class="hero-sub">{{desc}}</text>
+            </view>
+            <view class="hero-stats">
+                <view class="hero-stat">
+                    <text class="hero-num">{{count}}</text>
+                    <text class="hero-label">篇文章</text>
+                </view>
+                <view class="hero-stat">
+                    <text class="hero-num">{{readCount}}</text>
+                    <text class="hero-label">已读</text>
+                </view>
+                <view class="hero-stat">
+                    <text class="hero-num">{{percent}}%</text>
+                    <text class="hero-label">完成度</text>
+                </view>
+            </view>
+        </view>
+
+        <scroll-view class="filter-scroll" scroll-x="true" wx:if="{{switcherCount > 1}}">
+            <view class="filter-row">
+                <view class="chip {{item.active ? 'chip-on' : ''}}"
+                      wx:for="{{switcher}}" wx:key="id"
+                      data-id="{{item.id}}" bindtap="switchTopic"
+                      style="background: {{item.active ? item.color : '#ffffff'}}; color: {{item.active ? '#ffffff' : '#7c879b'}}">{{item.name}}</view>
+            </view>
+        </scroll-view>
+
+        <view class="reco card td-goal">
+            <view class="reco-icon td-goal-icon">{{percent}}%</view>
+            <view class="reco-main">
+                <text class="reco-title">这个专题的小目标</text>
+                <text class="reco-desc">{{goalText}}</text>
+            </view>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">专题文章</text>
+            <text class="section-hint">按由近到远排列 · {{count}} 篇</text>
+        </view>
+
+        <view class="td-list">
+            <view class="paper-card card td-item" wx:for="{{articles}}" wx:for-index="idx" wx:key="id"
+                  data-id="{{item.id}}" bindtap="goReader">
+                <view class="paper-badge td-badge" style="background: {{item.tint}}; color: {{item.color}}">
+                    <text class="paper-badge-no">{{idx + 1}}</text>
+                    <text class="paper-badge-label">NO.</text>
+                </view>
+                <view class="paper-main">
+                    <view class="paper-title-row">
+                        <text class="paper-title">{{item.title}}</text>
+                        <text class="paper-state {{item.read ? 'td-state-read' : 'td-state-new'}}">{{item.read ? '已读' : '未读'}}</text>
+                    </view>
+                    <text class="paper-excerpt">{{item.titleZh}} · {{item.excerpt}}…</text>
+                    <view class="paper-meta">
+                        <text class="paper-meta-item">{{item.dateShort}}</text>
+                        <text class="paper-meta-dot">·</text>
+                        <text class="paper-meta-item">{{item.wordCount}} 词</text>
+                        <text class="paper-meta-dot">·</text>
+                        <text class="paper-meta-item">{{item.level}}</text>
+                        <text class="paper-meta-dot">·</text>
+                        <text class="paper-meta-item">{{item.readMinutes}} 分钟</text>
+                    </view>
+                    <text class="td-cta" style="color: {{item.color}}">读这篇 ›</text>
+                </view>
+                <text class="paper-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="td-note">从任意一篇开始都行，专题只是帮你把它们串起来。</view>
+    </block>
+
+    <view class="empty-state card" wx:if="{{viewState === 'error'}}">
+        <view class="empty-circle">?</view>
+        <text class="empty-title">没找到这个专题</text>
+        <text class="empty-desc">回到专题总览重新选一个吧。</text>
+        <view class="primary-button empty-button" bindtap="goBack">返回</view>
+    </view>
+
+</view>

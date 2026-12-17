@@ -1,0 +1,193 @@
+<view class="page-wrap exam-page">
+
+    <view class="exam-hero">
+        <view class="hero-deco hero-deco-a"></view>
+        <view class="hero-deco hero-deco-b"></view>
+        <view class="hero-top">
+            <text class="hero-tag">大学英语六级（CET-6）· 真题专题</text>
+            <text class="hero-title">六级真题 · 一篇一练</text>
+            <text class="hero-sub">Part III Section C 仔细阅读 · 整卷答案 · 逐题讲解</text>
+        </view>
+        <view class="hero-stats">
+            <view class="hero-stat">
+                <text class="hero-num">{{stats.years}}</text>
+                <text class="hero-label">考次</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{stats.papers}}</text>
+                <text class="hero-label">篇目</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{stats.questions}}</text>
+                <text class="hero-label">题目</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{stats.done}}</text>
+                <text class="hero-label">已完成</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="reco card" wx:if="{{recommend}}">
+        <view class="reco-icon">荐</view>
+        <view class="reco-main">
+            <text class="reco-title">{{recommend.title}}</text>
+            <text class="reco-desc">{{recommend.desc}}</text>
+        </view>
+        <view class="reco-btn" bindtap="startRecommend">{{recommend.button}}</view>
+    </view>
+
+    <view class="view-tabs">
+        <view class="view-tab {{viewMode === 'bank' ? 'view-tab-on' : ''}}" data-mode="bank" bindtap="switchView">题库</view>
+        <view class="view-tab {{viewMode === 'wrong' ? 'view-tab-on' : ''}}" data-mode="wrong" bindtap="switchView">错题 {{stats.openWrong}}</view>
+        <view class="view-tab {{viewMode === 'stats' ? 'view-tab-on' : ''}}" data-mode="stats" bindtap="switchView">数据</view>
+    </view>
+
+    <block wx:if="{{viewMode === 'bank'}}">
+        <scroll-view class="filter-scroll" scroll-x="true" show-scrollbar="false">
+            <view class="filter-row">
+                <view class="chip {{activeYear === 0 ? 'chip-on' : ''}}" data-year="0" bindtap="chooseYear">全部年份</view>
+                <view class="chip {{activeYear === item ? 'chip-on' : ''}}" wx:for="{{years}}" wx:for-item="item" wx:key="*this" data-year="{{item}}" bindtap="chooseYear">{{item}}</view>
+            </view>
+        </scroll-view>
+        <scroll-view class="filter-scroll" scroll-x="true" show-scrollbar="false">
+            <view class="filter-row">
+                <view class="chip chip-soft {{activeTopic === item ? 'chip-on' : ''}}" wx:for="{{topics}}" wx:for-item="item" wx:key="*this" data-topic="{{item}}" bindtap="chooseTopic">{{item}}</view>
+            </view>
+        </scroll-view>
+
+        <view class="section-head">
+            <text class="section-title">六级篇目</text>
+            <text class="section-hint" bindtap="resetFilter">{{filteredCount}} 篇 · 重置筛选</text>
+        </view>
+
+        <view class="year-group" wx:for="{{groups}}" wx:for-item="grp" wx:key="year">
+            <view class="year-head">
+                <text class="year-title">{{grp.year}} 考次</text>
+                <text class="year-progress">{{grp.done}} / {{grp.papers.length}} 已完成</text>
+            </view>
+            <view class="paper-card card {{idx === grp.papers.length - 1 ? 'paper-last' : ''}}"
+                  wx:for="{{grp.papers}}" wx:for-item="p" wx:for-index="idx" wx:key="id"
+                  data-id="{{p.id}}" bindtap="openPaper">
+                <view class="paper-badge" style="background: {{p.tint}}; color: {{p.color}}">
+                    <text class="paper-badge-no">{{p.textNo}}</text>
+                    <text class="paper-badge-label">PASSAGE</text>
+                </view>
+                <view class="paper-main">
+                    <view class="paper-title-row">
+                        <text class="paper-title">{{p.titleZh}}</text>
+                        <text class="paper-state paper-state-{{p.status}}">{{p.statusText}}</text>
+                    </view>
+                    <text class="paper-excerpt">{{p.excerpt}}…</text>
+                    <view class="paper-meta">
+                        <text class="paper-meta-item">{{p.wordCount}} 词</text>
+                        <text class="paper-meta-dot">·</text>
+                        <text class="paper-meta-item">5 题</text>
+                        <text class="paper-meta-dot">·</text>
+                        <text class="paper-meta-item">约 {{p.minutes}} 分钟</text>
+                    </view>
+                    <view class="paper-bar" wx:if="{{p.status !== 'new'}}">
+                        <view class="paper-bar-fill" style="width: {{p.score}}%; background: {{p.color}}"></view>
+                    </view>
+                </view>
+                <text class="paper-arrow">›</text>
+            </view>
+        </view>
+
+        <view class="empty-state card" wx:if="{{filteredCount === 0}}">
+            <view class="empty-circle">?</view>
+            <text class="empty-title">没有符合条件的篇目</text>
+            <text class="empty-desc">换个年份或主题，或点击上方「重置筛选」。</text>
+        </view>
+    </block>
+
+    <block wx:if="{{viewMode === 'wrong'}}">
+        <view class="section-head">
+            <text class="section-title">我的错题</text>
+            <text class="section-hint" bindtap="clearAllWrong">{{wrongList.length}} 道 · 清空</text>
+        </view>
+        <view class="wrong-card card" wx:for="{{wrongList}}" wx:for-item="w" wx:key="key">
+            <view class="wrong-head">
+                <text class="wrong-from">{{w.paperTitle}}</text>
+                <text class="wrong-times">错 {{w.times}} 次</text>
+            </view>
+            <text class="wrong-stem">{{w.no}}. {{w.stem}}</text>
+            <view class="wrong-answer">
+                <text class="wrong-picked">你选 {{w.picked}}</text>
+                <text class="wrong-correct">正确 {{w.answer}}</text>
+            </view>
+            <view class="wrong-actions">
+                <view class="wrong-btn wrong-btn-main" data-id="{{w.paperId}}" catchtap="openWrong">重练这篇</view>
+                <view class="wrong-btn" data-key="{{w.key}}" data-pid="{{w.paperId}}" data-no="{{w.no}}" catchtap="markMastered">已掌握</view>
+            </view>
+        </view>
+        <view class="empty-state card" wx:if="{{wrongList.length === 0}}">
+            <view class="empty-circle">✓</view>
+            <text class="empty-title">错题本是空的</text>
+            <text class="empty-desc">做错的题会自动收进来，答对一次即可标记掌握。</text>
+        </view>
+    </block>
+
+    <block wx:if="{{viewMode === 'stats'}}">
+        <view class="stats-card card">
+            <view class="stats-head">
+                <text class="stats-big">{{stats.accuracy}}%</text>
+                <text class="stats-big-label">总正确率</text>
+            </view>
+            <view class="stats-grid">
+                <view class="stats-cell">
+                    <text class="stats-cell-num">{{stats.answered}}</text>
+                    <text class="stats-cell-label">已答题数</text>
+                </view>
+                <view class="stats-cell">
+                    <text class="stats-cell-num">{{stats.done}}</text>
+                    <text class="stats-cell-label">完成篇目</text>
+                </view>
+                <view class="stats-cell">
+                    <text class="stats-cell-num">{{stats.openWrong}}</text>
+                    <text class="stats-cell-label">待清错题</text>
+                </view>
+                <view class="stats-cell">
+                    <text class="stats-cell-num">{{stats.streak}}</text>
+                    <text class="stats-cell-label">连续天数</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="weak-tip card">
+            <text class="weak-icon">讲</text>
+            <text class="weak-text">{{weakText}}</text>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">按主题正确率</text>
+            <text class="section-hint">从低到高</text>
+        </view>
+        <view class="rank card">
+            <view class="rank-row" wx:for="{{topicStats}}" wx:for-item="r" wx:key="label">
+                <text class="rank-label">{{r.label}}</text>
+                <view class="rank-track"><view class="rank-fill" style="width: {{r.percent}}%"></view></view>
+                <text class="rank-value">{{r.percent}}%</text>
+            </view>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">按年份正确率</text>
+            <text class="section-hint">近年份优先</text>
+        </view>
+        <view class="rank card">
+            <view class="rank-row" wx:for="{{yearStats}}" wx:for-item="r" wx:key="label">
+                <text class="rank-label">{{r.label}}</text>
+                <view class="rank-track"><view class="rank-fill" style="width: {{r.percent}}%"></view></view>
+                <text class="rank-value">{{r.right}}/{{r.total}}</text>
+            </view>
+        </view>
+        <view class="empty-state card" wx:if="{{yearStats.length === 0}}">
+            <view class="empty-circle">—</view>
+            <text class="empty-title">还没有练习数据</text>
+            <text class="empty-desc">完成任意一篇真题后，这里会自动生成正确率与薄弱点分析。</text>
+        </view>
+    </block>
+
+    <view class="footer-note">来源：懒笔记 CET-6 整卷 · 原卷段号 · 题面离线可用，讲解需联网</view>
+</view>

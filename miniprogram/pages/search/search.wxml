@@ -1,0 +1,87 @@
+<view class="page-wrap search-page">
+
+    <view class="search-hero">
+        <text class="hero-kicker">WORD FILTER</text>
+        <text class="hero-title">按单词找文章</text>
+        <text class="hero-desc">输入词形，按词族找文章</text>
+    </view>
+
+    <view class="input-box card">
+        <text class="input-icon">Aa</text>
+        <input class="input"
+               value="{{keyword}}"
+               placeholder="例如 memory / habit"
+               placeholder-class="input-placeholder"
+               confirm-type="search"
+               bindinput="onInput" />
+        <text class="input-clear" wx:if="{{keyword}}" bindtap="clearKeyword">清除</text>
+    </view>
+
+    <view class="hot" wx:if="{{!searched}}">
+        <text class="hot-title">试试这些词</text>
+        <view class="hot-list">
+            <text class="hot-chip" wx:for="{{hotWords}}" wx:key="*this" data-word="{{item}}" bindtap="tapHotWord">{{item}}</text>
+        </view>
+    </view>
+
+    <view class="tip-card" wx:if="{{!searched}}">
+        <text class="tip-title">小提示</text>
+        <text class="tip-text">搜 run 会找到 runs / ran / running；搜 nation 不会混入 national。覆盖每日文章与真题原文，共 {{totalArticles}} 篇。</text>
+    </view>
+
+    <view class="result-head" wx:if="{{searched}}">
+        <text class="result-title">「{{trimmed}}」的结果</text>
+        <text class="result-lemma" wx:if="{{lemma !== trimmed}}">词形还原 → {{lemma}} · 按整个词族查找</text>
+        <text class="result-count">{{resultCount}} 篇命中 · {{sourceLabel}} · 可搜 {{totalArticles}} 篇</text>
+    </view>
+
+    <view wx:if="{{searched && resultCount > 0}}">
+        <view class="result card {{item.kind === 'exam' ? 'result-exam' : ''}}" wx:for="{{results}}" wx:key="id" data-id="{{item.id}}" bindtap="goReader">
+            <view class="result-top">
+                <view class="result-dot" style="background: {{item.color}}"></view>
+                <text class="result-topic" style="color: {{item.color}}">{{item.topic}}</text>
+                <text class="result-kind {{item.kind === 'exam' ? 'result-kind-exam' : ''}}">{{item.badge}}</text>
+                <text class="result-hits">出现 {{item.count}} 次</text>
+            </view>
+            <text class="result-title-en">{{item.title}}</text>
+            <text class="result-title-zh">{{item.titleZh}}</text>
+            <view class="snippet" wx:for="{{item.snippets}}" wx:for-item="sn" wx:key="snId">
+                <text class="snip-text">{{sn.prefix}} </text><text class="snip-hit">{{sn.hit}}</text><text class="snip-text"> {{sn.suffix}}</text>
+            </view>
+            <view class="result-foot">
+                <text>{{item.kind === 'exam' ? '打开这篇真题 · 定位到命中段落' : '阅读全文并高亮这个词'}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="empty-state card" wx:if="{{searched && resultCount === 0}}">
+        <view class="empty-circle">?</view>
+        <text class="empty-title">没有找到「{{trimmed}}」</text>
+        <text class="empty-desc">换个词试试，或点开下方相关段落看看。</text>
+    </view>
+
+    <view class="related-block" wx:if="{{relatedShow}}">
+        <view class="related-head">
+            <text class="related-kicker">LEXICAL DISCOVERY</text>
+            <text class="related-title">相关段落</text>
+            <text class="related-note">词面相关，不属于词族命中。</text>
+        </view>
+        <view class="related card" wx:for="{{relatedResults}}" wx:key="relId" data-id="{{item.id}}" data-rel="{{item.relId}}" bindtap="goReader">
+            <view class="related-top">
+                <text class="related-reason">{{item.reason}}</text>
+                <text class="related-surface">{{item.surface}}</text>
+                <text class="related-source">{{item.badge}}</text>
+            </view>
+            <text class="related-title-en">{{item.title}}</text>
+            <view class="related-snippet">
+                <text class="rel-text">{{item.snippet.prefix}} </text><text class="rel-hit">{{item.snippet.hit}}</text><text class="rel-text"> {{item.snippet.suffix}}</text>
+            </view>
+            <view class="related-foot">
+                <text class="related-tag">相关 · 非词族命中</text>
+                <text>{{item.kind === 'exam' ? '打开这篇真题' : '阅读全文'}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="footer-note">离线可搜 · 每日文章与真题原文</view>
+</view>

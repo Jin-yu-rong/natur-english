@@ -1,0 +1,434 @@
+<!-- 原文词块：普通模式与勾画模式共用，避免两套 token 循环写重。 -->
+<template name="paraTokens">
+    <text wx:for="{{tokens}}" wx:for-item="tk" wx:for-index="tkIndex" wx:key="key"
+          class="tk {{tk.type === 'word' ? 'tk-word' : 'tk-plain'}} {{tk.saved ? 'tk-saved' : ''}} {{tk.hit ? 'tk-hit' : ''}} {{tk.hasGloss ? 'tk-gloss' : ''}} {{tk.mark ? 'tk-mark tk-mark-' + tk.mark : ''}}"
+          data-p="{{p}}" data-t="{{tkIndex}}" bindtap="onTokenTap">{{tk.text}}</text>
+</template>
+
+<view class="theme-scope {{themeClass}} {{themeAlt}} {{splitMode ? 'split-on' : ''}} {{landscape ? 'landscape-on' : ''}}"
+      style="background:{{pageBg}}; color:{{textColor}}; --page:{{pageBg}}; --card:{{cardBg}}; --soft:{{softBg}}; --ink:{{textColor}}; --sub:{{subColor}}; --line:{{lineColor}}; --accent:{{accentColor}};">
+<view class="page-wrap quiz-page">
+
+    <!-- 从「按单词找文章」跳进来时的来源提示 -->
+    <view class="search-from card" wx:if="{{searchTipShow}}">
+        <view class="search-from-icon">词</view>
+        <view class="search-from-main">
+            <text class="search-from-title">你正在找「{{searchWord}}」</text>
+            <text class="search-from-sub" wx:if="{{searchPara}}">第 {{searchPara}} 段命中「{{searchSurface}}」· 已高亮定位</text>
+            <text class="search-from-sub" wx:else>在原文里找找这个词 · 点词可看释义</text>
+        </view>
+        <text class="search-from-close" bindtap="closeSearchTip">×</text>
+    </view>
+
+    <view class="quiz-top">
+        <!-- 做题 / 阅读 / 发音控制区：常驻开关，独立于文章滚动区 -->
+        <view class="topbar-switch" bindtap="toggleTopBar">
+            <text class="topbar-switch-text">{{topCollapsed ? '展开做题 / 阅读 / 发音栏' : '收起做题 / 阅读 / 发音栏 · 给文章腾空间'}}</text>
+            <text class="topbar-switch-caret" catchtap="retry">重做本篇</text>
+            <text class="topbar-switch-caret">{{topCollapsed ? '▾ 展开' : '▴ 收起'}}</text>
+        </view>
+
+        <block wx:if="{{!topCollapsed}}">
+        <!-- 「真题精练」展示板：右上角小屋可整块折起来，主题选择收在隐藏下拉里 -->
+        <block wx:if="{{!boardFolded}}">
+        <view class="quiz-head card">
+            <view class="quiz-head-top">
+                <view class="quiz-head-main">
+                    <text class="quiz-kicker" style="color: {{accentColor}}">{{mode === 'wrong' ? '错题重练' : '真题精练'}}</text>
+                    <text class="quiz-title">{{paperTitle}}</text>
+                </view>
+                <view class="quiz-clock">
+                    <text class="quiz-clock-num">{{elapsed}}</text>
+                    <text class="quiz-clock-label">用时</text>
+                </view>
+                <view class="board-house-btn house-target" bindtap="toggleBoard">
+                    <view class="house-art" style="background-image:url({{houseSrc}})"></view>
+                    <view class="house-pet" wx:if="{{mascotHome}}" catchtap="releaseMascot">
+                        <view class="house-pet-art" style="background-image:url({{mascotSrc}})"></view>
+                    </view>
+                </view>
+            </view>
+            <view class="quiz-progress">
+                <view class="quiz-progress-track">
+                    <view class="quiz-progress-fill" style="width: {{progressPercent}}%; background: {{accentColor}}"></view>
+                </view>
+                <text class="quiz-progress-text">已答 {{answeredCount}} / {{current.total}} 题</text>
+            </view>
+            <view class="quiz-mode-row">
+                <view class="quiz-mode-tag" bindtap="switchPractice">{{practiceMode ? '练习模式 · 即时判分' : '考试模式 · 交卷判分'}}</view>
+                <text class="quiz-mode-hint">{{practiceMode ? '答完立即看答案与解析' : '全部做完再统一判分'}}</text>
+            </view>
+
+            <view class="board-settings">
+                <view class="board-setting-btn" bindtap="toggleThemeDrop">
+                    <text class="board-setting-ico">◐</text>
+                    <text class="board-setting-text">阅读外观 · {{themeName}} · {{mascotName}}</text>
+                    <text class="board-caret">{{themeDrop ? '▴' : '▾'}}</text>
+                </view>
+                <view class="theme-drop" wx:if="{{themeDrop}}">
+                    <view class="theme-drop-grid">
+                        <view class="theme-chip {{theme === item.id ? 'theme-chip-on' : ''}}"
+                              wx:for="{{themes}}" wx:for-item="item" wx:key="id"
+                              data-id="{{item.id}}" bindtap="pickBoardTheme">
+                            <view class="theme-chip-swatch" style="background:{{item.card}}; border-color:{{item.line}};"></view>
+                            <text class="theme-chip-name">{{item.name}}</text>
+                        </view>
+                    </view>
+                    <view class="theme-drop-more" bindtap="openPrefs">字体 / 字号 / 行距等更多设置 ›</view>
+                </view>
+            </view>
+        </view>
+        </block>
+
+        <!-- 折叠态：展示板变成小屋，吉祥物回家时屋里会露出它的小脸 -->
+        <view class="board-mini" wx:if="{{boardFolded}}" bindtap="toggleBoard">
+            <view class="mini-house house-target" style="background-image:url({{houseSrc}})"></view>
+            <view class="mini-pet" wx:if="{{mascotHome}}" style="background-image:url({{mascotSrc}})"></view>
+            <text class="mini-label">{{mode === 'wrong' ? '错题重练' : '真题精练'}} · 点小屋展开</text>
+        </view>
+
+        <view class="quiz-tabs" wx:if="{{!splitMode && !finished}}">
+            <view class="quiz-tab {{tab === 'passage' ? 'quiz-tab-on' : ''}}" data-tab="passage" bindtap="switchTab">读原文</view>
+            <view class="quiz-tab {{tab === 'question' ? 'quiz-tab-on' : ''}}" data-tab="question" bindtap="switchTab">做题目 {{answeredCount}}/{{current.total}}</view>
+        </view>
+
+        <!-- 译 / 听 / 速 从文章滚动区上移，和做题、阅读 tab 一起成为独立顶部栏 -->
+        <view class="tool-row card quiz-tool-row" wx:if="{{!finished && (tab === 'passage' || splitMode)}}">
+            <view class="tool {{showZh ? 'tool-on' : ''}}" bindtap="toggleTranslation">
+                <text class="tool-icon">译</text>
+                <text class="tool-state">{{translating ? '已译 ' + zhDone + '/' + zhTotal : (showZh ? '隐藏译文' : '对照译文')}}</text>
+            </view>
+            <view class="tool {{speechState !== 'idle' ? 'tool-on' : ''}}" bindtap="toggleRead">
+                <text class="tool-icon">听</text>
+                <text class="tool-state">{{speechState === 'playing' ? '暂停' : (speechState === 'paused' ? '继续' : '朗读全文')}}</text>
+            </view>
+            <view class="tool tool-last" bindtap="changeRate">
+                <text class="tool-icon">速</text>
+                <text class="tool-state">{{rateLabel}}</text>
+            </view>
+        </view>
+        </block>
+
+        <!-- 收起态：只保留一行，切页与朗读仍可用，其余空间全部让给文章 -->
+        <view class="topbar-mini card" wx:if="{{topCollapsed && !finished}}">
+            <text class="topbar-mini-title">{{mode === 'wrong' ? '错题重练' : '真题精练'}} · {{paperTitle}}</text>
+            <text class="topbar-mini-progress">{{answeredCount}}/{{current.total}}</text>
+            <block wx:if="{{!splitMode}}">
+                <view class="topbar-mini-tab {{tab === 'passage' ? 'topbar-mini-on' : ''}}" data-tab="passage" bindtap="switchTab">读</view>
+                <view class="topbar-mini-tab {{tab === 'question' ? 'topbar-mini-on' : ''}}" data-tab="question" bindtap="switchTab">题</view>
+            </block>
+            <view class="topbar-mini-act" bindtap="toggleRead">听</view>
+        </view>
+
+    </view>
+
+    <view class="quiz-panes {{splitMode ? 'panes-split' : ''}} {{splitDir === 'h' ? 'panes-horizontal' : 'panes-vertical'}}"
+          style="{{splitMode ? 'height:' + availH + 'px;' : ''}}" wx:if="{{!finished}}">
+        <scroll-view class="quiz-pane pane-passage" scroll-y="{{splitMode}}"
+                     scroll-into-view="{{passageInto}}" bindscroll="onPassageScroll"
+                     style="{{splitMode ? 'flex:' + passageFlex + ' 1 0%;' : ''}}"
+                     wx:if="{{tab === 'passage' || splitMode}}">
+            <view class="pane-title" wx:if="{{splitMode}}">原文 · 可勾画关键词</view>
+
+            <!-- 译 / 听 / 速 已上移到顶部控制区，文章区只保留正文与译文 -->
+
+            <view class="zh-progress card" wx:if="{{translating}}">
+                <view class="zh-progress-track">
+                    <view class="zh-progress-fill" style="width:{{zhTotal ? zhDone * 100 / zhTotal : 0}}%; background:{{accentColor}}"></view>
+                </view>
+                <text class="zh-progress-text">逐段生成中 {{zhDone}}/{{zhTotal}} · 已生成的段落可以先看，不影响做题</text>
+            </view>
+            <view class="zh-retry" wx:if="{{zhShowRetry}}" bindtap="retryTranslation">
+                <text>还有 {{zhMissingCount}} 段没生成 · 点这里重试</text>
+            </view>
+
+            <view id="para-{{pIndex}}" class="para card {{item.reading ? 'para-reading' : ''}} {{item.mark ? 'para-mark para-mark-' + item.mark : ''}} {{item.searchHit ? 'para-search-hit' : ''}} {{pIndex === paragraphs.length - 1 ? 'para-last' : ''}}"
+                  wx:for="{{paragraphs}}" wx:for-item="item" wx:for-index="pIndex" wx:key="no">
+                <view class="para-head">
+                    <view class="para-numeral {{markMode ? 'para-numeral-markable' : ''}}" data-p="{{pIndex}}" bindtap="toggleParaMark">
+                        <text class="para-roman">{{item.roman}}</text>
+                    </view>
+                    <text class="para-label">PARAGRAPH</text>
+                    <view class="para-rule"></view>
+                    <text class="para-mark-flag" wx:if="{{item.mark}}">整段已标</text>
+                </view>
+                <!-- 不拦截滚动：只有横向笔迹才涂色，上下滑动照常翻页 -->
+                <view class="para-en mark-stroke" wx:if="{{markMode}}"
+                      bindtouchstart="onMarkStart" bindtouchmove="onMarkMove"
+                      bindtouchend="onMarkEnd" bindtouchcancel="onMarkEnd"
+                      style="font-size:{{displayFontSize}}rpx; line-height:{{lineHeight}}; font-family:{{fontCss}}; color:{{textColor}};">
+                    <template is="paraTokens" data="{{p: pIndex, tokens: item.tokens}}"/>
+                </view>
+                <view class="para-en" wx:else
+                      style="font-size:{{displayFontSize}}rpx; line-height:{{lineHeight}}; font-family:{{fontCss}}; color:{{textColor}};">
+                    <template is="paraTokens" data="{{p: pIndex, tokens: item.tokens}}"/>
+                </view>
+                <view class="para-zh" wx:if="{{showZh}}">
+                    <text class="zh-label">参考译文</text>
+                    <text class="zh-text" wx:if="{{item.zh}}" style="font-size:{{displayFontSize - 2}}rpx;">{{item.zh}}</text>
+                    <text class="zh-waiting" wx:else>{{translating ? '正在生成这一段…' : '这段译文暂未生成'}}</text>
+                </view>
+            </view>
+
+            <view class="primary-button start-btn" wx:if="{{!splitMode}}" data-tab="question" bindtap="switchTab">原文读完，开始做题</view>
+            <view class="passage-hint">点词查义 · 横划标记</view>
+        </scroll-view>
+
+        <!-- 可拖分栏：仅在开启「可调分栏」时出现，手指拖动实时改变两栏比例 -->
+        <view class="pane-divider {{splitDir === 'v' ? 'divider-v' : 'divider-h'}}"
+              wx:if="{{splitMode && splitResizable}}"
+              bindtouchstart="onDividerStart" catchtouchmove="onDividerMove">
+            <view class="divider-grip"></view>
+        </view>
+
+        <scroll-view class="quiz-pane pane-question" scroll-y="{{splitMode}}"
+                     style="{{splitMode ? 'flex:' + questionFlex + ' 1 0%;' : ''}}"
+                     wx:if="{{tab === 'question' || splitMode}}">
+            <view class="pane-title" wx:if="{{splitMode}}">题目 · 已答 {{answeredCount}}/{{current.total}}</view>
+
+            <view class="q-card card">
+                <view class="q-head">
+                    <text class="q-no">第 {{current.index}} / {{current.total}} 题</text>
+                    <text class="q-origin">原题号 {{current.no}}</text>
+                </view>
+                <view class="q-stem" style="font-size:{{displayQuestionFontSize}}rpx; font-family:{{fontCss}}; color:{{textColor}};">
+                    <text wx:for="{{current.stemTokens}}" wx:for-item="qt" wx:key="key"
+                          class="qt {{qt.type === 'word' ? 'qt-word' : 'qt-plain'}} {{qt.saved ? 'qt-saved' : ''}}"
+                          data-w="{{qt.lower}}" catchtap="onQuestionTokenTap">{{qt.text}}</text>
+                </view>
+                <view class="opt {{op.cls}}" wx:for="{{current.options}}" wx:for-item="op" wx:key="letter"
+                      data-letter="{{op.letter}}" bindtap="chooseOption">
+                    <text class="opt-letter">{{op.letter}}</text>
+                    <view class="opt-text" style="font-size:{{displayOptionFontSize}}rpx; font-family:{{fontCss}}; color:{{textColor}};">
+                        <text wx:for="{{op.tokens}}" wx:for-item="qt" wx:key="key"
+                              class="qt {{qt.type === 'word' ? 'qt-word' : 'qt-plain'}} {{qt.saved ? 'qt-saved' : ''}}"
+                              data-w="{{qt.lower}}" catchlongpress="onQuestionLongPress">{{qt.text}}</text>
+                    </view>
+                    <text class="opt-mark opt-mark-right" wx:if="{{current.judged && op.letter === current.answer}}">✓</text>
+                    <text class="opt-mark opt-mark-wrong" wx:if="{{current.judged && current.picked === op.letter && op.letter !== current.answer}}">✗</text>
+                </view>
+                <text class="q-word-hint">点词查义 · 长按选项里的单词</text>
+            </view>
+
+            <view class="feedback card {{current.right ? 'fb-right' : 'fb-wrong'}}" wx:if="{{current.judged}}">
+                <text class="fb-title">{{current.right ? '答对了' : '答错了'}}</text>
+                <text class="fb-sub">正确答案 {{current.answer}} · 你选 {{current.picked}}</text>
+            </view>
+
+            <view class="ai-bar card" wx:if="{{current.judged || explainData}}">
+                <view class="ai-bar-left">
+                    <text class="ai-tag">讲</text>
+                    <text class="ai-bar-text">{{explainLoading ? '正在结合原文生成讲解…' : (explainData ? '逐题讲解已就绪' : '看这道题的讲解')}}</text>
+                </view>
+                <view class="ai-bar-btn" bindtap="loadExplain">{{explainLoading ? '生成中' : (explainData ? '重新生成' : '看讲解')}}</view>
+            </view>
+
+            <view class="explain card" wx:if="{{explainData}}">
+                <view class="explain-head">
+                    <text class="explain-title">为什么选 {{current.answer}}</text>
+                    <text class="explain-badge" wx:if="{{explainOffline}}">离线提示</text>
+                </view>
+                <text class="explain-why">{{explainData.why}}</text>
+                <view class="explain-block" wx:if="{{explainData.evidence}}">
+                    <text class="explain-label">原文依据</text>
+                    <text class="explain-body">{{explainData.evidence}}</text>
+                </view>
+                <view class="explain-block" wx:if="{{explainData.traps}}">
+                    <text class="explain-label">干扰项排除</text>
+                    <text class="explain-body">{{explainData.traps}}</text>
+                </view>
+                <view class="explain-block" wx:if="{{explainData.tip}}">
+                    <text class="explain-label">做题提醒</text>
+                    <text class="explain-body">{{explainData.tip}}</text>
+                </view>
+            </view>
+
+            <view class="q-nav">
+                <view class="q-nav-btn {{qIndex === 0 ? 'q-nav-disabled' : ''}}" bindtap="prevQuestion">上一题</view>
+                <view class="q-nav-btn {{qIndex === current.total - 1 ? 'q-nav-disabled' : ''}}" bindtap="nextQuestion">下一题</view>
+            </view>
+            <view class="primary-button submit-btn" bindtap="submit">交卷并查看成绩</view>
+            <view class="submit-hint">还剩 {{current.total - answeredCount}} 题未答也可以交卷</view>
+        </scroll-view>
+    </view>
+
+    <block wx:if="{{finished}}">
+        <view class="result card">
+            <view class="result-head">
+                <text class="result-num">{{result.percent}}%</text>
+                <text class="result-label">本篇正确率</text>
+                <text class="result-score">{{result.correct}} / {{result.total}} 题 · 用时 {{result.seconds}}</text>
+            </view>
+            <text class="result-comment">{{result.comment}}</text>
+        </view>
+
+        <view class="section-head">
+            <text class="section-title">逐题结果</text>
+            <text class="section-hint">点题目可回原文核对</text>
+        </view>
+        <view class="res-row card" wx:for="{{result.rows}}" wx:for-item="r" wx:key="no">
+            <view class="res-badge {{r.cls}}">{{r.right ? '✓' : '✗'}}</view>
+            <view class="res-main">
+                <text class="res-stem">{{r.no}}. {{r.stem}}</text>
+                <text class="res-sub">你选 {{r.picked}} · 正确答案 {{r.answer}}</text>
+            </view>
+        </view>
+
+        <view class="primary-button result-btn" bindtap="nextPaper">练下一篇</view>
+        <view class="result-actions">
+            <view class="result-action" bindtap="retry">重做本篇</view>
+            <view class="result-action result-action-last" bindtap="goExamHome">返回题库</view>
+        </view>
+    </block>
+
+    <view class="speech-bar" wx:if="{{speechState !== 'idle'}}">
+        <view class="speech-top">
+            <text class="speech-label">朗读中 {{speechIndex}} / {{speechTotal}} · {{speechMode}}</text>
+            <text class="speech-rate" bindtap="changeRate">{{rateLabel}}</text>
+        </view>
+        <text class="speech-text">{{currentSentence}}</text>
+        <view class="speech-actions">
+            <view class="speech-btn" bindtap="toggleRead">{{speechState === 'playing' ? '暂停' : '继续'}}</view>
+            <view class="speech-btn speech-btn-last" bindtap="stopRead">停止</view>
+        </view>
+    </view>
+
+    <!-- 全局可拖拽吉祥物：勾画 / 同屏 / 外观都收在它身上，造型随主题变化 -->
+    <view class="mascot {{markMode ? 'mascot-busy' : ''}}" wx:if="{{!finished && !mascotHome}}"
+          style="left:{{mascotX}}px; top:{{mascotY}}px;"
+          bindtouchstart="onMascotStart" catchtouchmove="onMascotMove"
+          bindtouchend="onMascotEnd" bindtouchcancel="onMascotEnd"
+          bindtap="onMascotTap">
+        <view class="mascot-art" style="background-image:url({{mascotSrc}})"></view>
+        <text class="mascot-badge" wx:if="{{markMode}}">✎</text>
+        <text class="mascot-badge" wx:elif="{{splitMode}}">▣</text>
+    </view>
+
+    <view class="mascot-mask" wx:if="{{mascotOpen}}" bindtap="closeMascotMenu"></view>
+    <view class="mascot-menu card" wx:if="{{mascotOpen && !mascotHome && !finished}}"
+          style="left:{{mascotMenuX}}px; top:{{mascotMenuY}}px;">
+        <view class="mm-head">
+            <text class="mm-name">{{mascotName}}</text>
+            <text class="mm-sub">拖我移动 · 拖到小屋可以回家</text>
+        </view>
+        <view class="mm-grid">
+            <view class="mm-item {{markMode ? 'mm-on' : ''}}" data-act="mark" bindtap="onMascotAction">
+                <text class="mm-ico">✎</text><text class="mm-label">{{markMode ? '勾画中' : '勾画'}}</text>
+            </view>
+            <view class="mm-item {{splitMode ? 'mm-on' : ''}}" data-act="split" bindtap="onMascotAction">
+                <text class="mm-ico">▣</text><text class="mm-label">{{splitMode ? '退出同屏' : '同屏'}}</text>
+            </view>
+            <view class="mm-item {{splitDir === 'h' && splitMode ? 'mm-on' : ''}}" data-act="dirh" bindtap="onMascotAction">
+                <text class="mm-ico">⇆</text><text class="mm-label">左右</text>
+            </view>
+            <view class="mm-item {{splitDir === 'v' && splitMode ? 'mm-on' : ''}}" data-act="dirv" bindtap="onMascotAction">
+                <text class="mm-ico">⇅</text><text class="mm-label">上下</text>
+            </view>
+            <view class="mm-item {{splitResizable ? 'mm-on' : ''}}" data-act="resize" bindtap="onMascotAction">
+                <text class="mm-ico">↔</text><text class="mm-label">调分栏</text>
+            </view>
+            <view class="mm-item" data-act="prefs" bindtap="onMascotAction">
+                <text class="mm-ico">Aa</text><text class="mm-label">外观</text>
+            </view>
+            <view class="mm-item mm-home" data-act="home" bindtap="onMascotAction">
+                <text class="mm-ico">⌂</text><text class="mm-label">回家</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 勾画选模式浮层：选完立即消失，页面里不再常驻颜色条 -->
+    <view class="mark-pop-mask" wx:if="{{markPop}}" bindtap="closeMarkPop"></view>
+    <view class="mark-pop" wx:if="{{markPop}}">
+        <text class="mark-pop-title">选择勾画方式</text>
+        <view class="mark-colors">
+            <view class="mark-color {{markColor === item.id && markMode ? 'mark-color-on' : ''}}"
+                  wx:for="{{markColors}}" wx:for-item="item" wx:key="id"
+                  data-color="{{item.id}}" bindtap="pickMarkMode">
+                <view class="mark-dot" style="background:{{item.hex}}"></view>
+                <text class="mark-name">{{item.name}}</text>
+            </view>
+            <view class="mark-color" data-color="erase" bindtap="pickMarkMode">
+                <view class="mark-dot mark-dot-erase">○</view>
+                <text class="mark-name">擦除</text>
+            </view>
+        </view>
+        <view class="mark-pop-foot">
+            <text class="mark-tip">横向划词勾画 · 上下滑动照常翻页</text>
+            <text class="mark-clear" bindtap="clearAllMarks">清空</text>
+            <text class="mark-done" wx:if="{{markMode}}" bindtap="exitMark">完成</text>
+        </view>
+    </view>
+
+    <view class="sheet-mask" wx:if="{{sheetShow}}" bindtap="closeSheet"></view>
+    <view class="sheet card" wx:if="{{sheetShow}}">
+        <view class="sheet-handle"></view>
+        <view class="sheet-head">
+            <view class="sheet-word-box">
+                <text class="sheet-word">{{sheetWord}}</text>
+                <text class="sheet-ph" wx:if="{{sheetPhonetic}}">{{sheetPhonetic}}</text>
+            </view>
+            <text class="sheet-close" bindtap="closeSheet">关闭</text>
+        </view>
+        <view class="sheet-meaning">
+            <text class="sheet-label">词义</text>
+            <text class="sheet-meaning-text">{{sheetMeaning}}</text>
+        </view>
+        <view class="sheet-actions">
+            <view class="sheet-btn" bindtap="speakSheetWord">听发音</view>
+            <view class="sheet-btn" bindtap="findArticlesForWord">找含它的文章</view>
+            <view class="sheet-btn sheet-btn-last" bindtap="toggleSave">{{sheetSaved ? '移出生词本' : '加入生词本'}}</view>
+        </view>
+    </view>
+
+    <view class="pref-mask" wx:if="{{prefsShow}}" bindtap="closePrefs"></view>
+    <view class="pref-sheet card" wx:if="{{prefsShow}}">
+        <view class="pref-head">
+            <text class="pref-title">护眼与字体</text>
+            <text class="pref-close" bindtap="closePrefs">完成</text>
+        </view>
+        <scroll-view class="pref-scroll" scroll-y="true">
+            <text class="pref-label">背景配色 · 当前 {{themeName}}</text>
+            <view class="pref-themes">
+                <view class="pref-theme {{theme === item.id ? 'pref-theme-on' : ''}}"
+                      wx:for="{{themes}}" wx:for-item="item" wx:key="id"
+                      data-id="{{item.id}}" bindtap="setTheme">
+                    <view class="pref-swatch" style="background:{{item.card}}; border-color:{{item.line}};">
+                        <view class="pref-swatch-line" style="background:{{item.ink}}"></view>
+                        <view class="pref-swatch-line pref-swatch-short" style="background:{{item.sub}}"></view>
+                        <view class="pref-swatch-line pref-swatch-tiny" style="background:{{item.accent}}"></view>
+                    </view>
+                    <text class="pref-name">{{item.name}}</text>
+                </view>
+            </view>
+
+            <text class="pref-label">字体</text>
+            <view class="pref-fonts">
+                <view class="pref-font {{font === item.id ? 'pref-font-on' : ''}}"
+                      wx:for="{{fonts}}" wx:for-item="item" wx:key="id"
+                      data-id="{{item.id}}" bindtap="setFont">
+                    <text class="pref-font-sample" style="font-family:{{item.css}};">Aa</text>
+                    <text class="pref-name">{{item.name}}</text>
+                </view>
+            </view>
+
+            <text class="pref-label">正文字号 <text class="pref-value">{{fontSize}} rpx</text></text>
+            <view class="pref-size">
+                <view class="pref-size-btn" data-delta="-2" bindtap="bumpFont">A−</view>
+                <view class="pref-size-preview" style="font-size:{{fontSize}}rpx; line-height:{{lineHeight}}; font-family:{{fontCss}};">The quiet power of small habits</view>
+                <view class="pref-size-btn" data-delta="2" bindtap="bumpFont">A＋</view>
+            </view>
+
+            <text class="pref-label">行距</text>
+            <view class="pref-lines">
+                <view class="pref-line {{lineIndex === idx ? 'pref-line-on' : ''}}"
+                      wx:for="{{lineOptions}}" wx:for-item="item" wx:for-index="idx" wx:key="label"
+                      data-index="{{idx}}" bindtap="setLine">{{item.label}}</view>
+            </view>
+
+            <view class="pref-reset" bindtap="resetPrefs">恢复默认设置</view>
+            <text class="pref-tip">设置自动保存，阅读页与真题页同步生效。</text>
+        </scroll-view>
+    </view>
+
+</view>
+</view>

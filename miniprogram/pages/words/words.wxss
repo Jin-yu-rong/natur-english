@@ -1,0 +1,331 @@
+.words-page {
+    padding-top: 32rpx;
+}
+
+.words-hero {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 40rpx 36rpx 36rpx;
+    margin-bottom: 28rpx;
+    border-radius: 32rpx;
+    background: linear-gradient(135deg, #eaf1ff 0%, #f4f7ff 60%, #eaf8f3 100%);
+}
+
+.hero-kicker {
+    font-size: 21rpx;
+    font-weight: 700;
+    letter-spacing: 3rpx;
+    color: #4a76e8;
+}
+
+.hero-title {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 44rpx;
+    font-weight: 700;
+    color: #253354;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    margin-top: 32rpx;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.stat-line {
+    width: 2rpx;
+    height: 60rpx;
+    background: #dce5f4;
+}
+
+.stat-num {
+    font-size: 44rpx;
+    font-weight: 700;
+    color: #4a76e8;
+}
+
+.stat-label {
+    margin-top: 4rpx;
+    font-size: 23rpx;
+    color: #7c8ba8;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    height: 92rpx;
+    padding: 12rpx 24rpx;
+}
+
+.input-icon {
+    width: 52rpx;
+    height: 52rpx;
+    line-height: 52rpx;
+    text-align: center;
+    border-radius: 16rpx;
+    background: #e4f5ee;
+    color: #3f9c81;
+    font-size: 24rpx;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.input {
+    flex: 1;
+    margin-left: 20rpx;
+    font-size: 28rpx;
+    color: #2b3445;
+}
+
+.input-placeholder {
+    color: #b2bccb;
+    font-size: 26rpx;
+}
+
+.input-clear {
+    padding: 10rpx 4rpx 10rpx 16rpx;
+    font-size: 24rpx;
+    color: #98a3b6;
+    flex-shrink: 0;
+}
+
+.word-item {
+    padding: 28rpx;
+    margin-bottom: 20rpx;
+}
+
+.word-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.word-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.word-text {
+    font-size: 38rpx;
+    font-weight: 700;
+    color: #253354;
+}
+
+.word-ph {
+    margin-left: 16rpx;
+    font-size: 24rpx;
+    color: #98a3b6;
+}
+
+.word-date {
+    font-size: 22rpx;
+    color: #b2bccb;
+    flex-shrink: 0;
+}
+
+.word-meaning {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 27rpx;
+    line-height: 1.65;
+    color: #46536c;
+}
+
+.word-meaning-muted {
+    color: #a4aebf;
+    font-size: 24rpx;
+}
+
+.word-source {
+    display: block;
+    margin-top: 10rpx;
+    font-size: 22rpx;
+    color: #9aa6b8;
+}
+
+.word-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22rpx;
+    padding-top: 20rpx;
+    border-top: 2rpx solid #f2f5fa;
+}
+
+.word-filter-hint {
+    font-size: 23rpx;
+    font-weight: 600;
+    color: #4a76e8;
+}
+
+.word-actions {
+    display: flex;
+}
+
+.word-btn {
+    margin-left: 12rpx;
+    padding: 10rpx 22rpx;
+    border-radius: 999rpx;
+    background: #eef3ff;
+    color: #4a76e8;
+    font-size: 23rpx;
+    font-weight: 600;
+}
+
+.word-btn-remove {
+    background: #f5f6f8;
+    color: #98a3b6;
+}
+
+.empty-state {
+    margin-top: 36rpx;
+    padding: 70rpx 40rpx;
+}
+
+.empty-button {
+    margin-top: 36rpx;
+    padding: 0 60rpx;
+}
+
+.review-entry {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20rpx;
+    padding: 26rpx 28rpx;
+}
+
+.review-entry-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.review-entry-title {
+    display: block;
+    color: #2b3445;
+    font-size: 29rpx;
+    font-weight: 700;
+}
+
+.review-entry-sub {
+    display: block;
+    margin-top: 8rpx;
+    color: #8d99ac;
+    font-size: 23rpx;
+}
+
+.review-entry-meta {
+    display: block;
+    margin-top: 8rpx;
+    color: #4caf93;
+    font-size: 22rpx;
+}
+
+.review-entry-go {
+    margin-left: 18rpx;
+    padding: 12rpx 22rpx;
+    border-radius: 999rpx;
+    background: #4a76e8;
+    color: #ffffff;
+    font-size: 24rpx;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.word-meta {
+    display: flex;
+    align-items: center;
+    margin-top: 16rpx;
+}
+
+.word-level {
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background: #eef3ff;
+    color: #4a76e8;
+    font-size: 21rpx;
+    font-weight: 600;
+}
+
+.word-due {
+    margin-left: 12rpx;
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background: #f3f5f9;
+    color: #8b96a8;
+    font-size: 21rpx;
+}
+
+.word-due-soon {
+    background: #fff0ed;
+    color: #e06a5a;
+}
+
+.word-review {
+    margin-left: 14rpx;
+    color: #aab4c4;
+    font-size: 21rpx;
+}
+
+.footer-note {
+    margin-top: 40rpx;
+    text-align: center;
+    font-size: 22rpx;
+    color: #aab4c4;
+}
+
+
+/* ===== Natur 视觉升级 v2 · 纯样式覆盖层 =====
+ * 只覆盖颜色 / 圆角 / 阴影 / 间距；不改选择器名、事件、data 字段与布局结构。
+ * 追加在文件末尾，优先级高于本页原有规则。
+ */
+.page-wrap {
+    background: linear-gradient(168deg, #edf0ff 0%, #f5f8ff 38%, #fdf7f3 100%);
+}
+.card {
+    border-radius: 32rpx;
+    background: #ffffff;
+    border: 1rpx solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 18rpx 44rpx rgba(72, 88, 158, 0.10), 0 2rpx 8rpx rgba(72, 88, 158, 0.04);
+}
+.section-head { margin: 48rpx 6rpx 22rpx; }
+.section-title { font-size: 34rpx; color: #232a45; letter-spacing: 0.5rpx; }
+.section-hint { color: #8792ab; }
+.primary-button {
+    background: linear-gradient(118deg, #6272ff 0%, #7c6bff 100%);
+    border-radius: 26rpx;
+    box-shadow: 0 14rpx 30rpx rgba(98, 114, 255, 0.30);
+    letter-spacing: 1rpx;
+}
+.soft-button { background: #edf0ff; color: #5b6cff; border-radius: 24rpx; }
+.empty-circle {
+    background: linear-gradient(135deg, #e9edff 0%, #f6e9ff 100%);
+    color: #5b6cff;
+    box-shadow: 0 12rpx 28rpx rgba(98, 114, 255, 0.16);
+}
+.footer-note { color: #a3adc2; letter-spacing: 0.5rpx; }
+.hero-kicker { color: #5b6cff; }
+.hero-title { color: #232a45; letter-spacing: 0.5rpx; }
+
+/* 生词本：柔和 hero + 彩色统计数字 */
+.words-hero {
+    border-radius: 36rpx;
+    background: linear-gradient(128deg, #e5e8ff 0%, #eef6ff 52%, #e6f9f2 100%);
+    box-shadow: 0 18rpx 40rpx rgba(98, 114, 255, 0.12);
+}
+.stat-num { color: #5b6cff; }
+.stat-label { color: #8792ab; }
+.stat-line { background: #dfe4f6; }
+.input-icon { border-radius: 18rpx; background: #e4f7f1; color: #21977f; }
+.review-entry { border-radius: 32rpx; }
+.word-item { border-radius: 32rpx; }
+.word-ph { color: #8792ab; }
+.word-level { background: #f2f4ff; color: #5b6cff; border-radius: 999rpx; }
+.word-btn { color: #5b6cff; }

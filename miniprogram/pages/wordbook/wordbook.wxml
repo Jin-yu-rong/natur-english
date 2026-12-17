@@ -1,0 +1,293 @@
+<view class="page-wrap wb-page wb-theme-{{theme}}">
+
+    <!-- 单词书专属背景：纯 CSS 光斑，不占用主包图片体积 -->
+    <view class="wb-deco wb-deco-a"></view>
+    <view class="wb-deco wb-deco-b"></view>
+    <view class="wb-deco wb-deco-c"></view>
+
+    <view class="wb-hero n-hero">
+        <text class="n-kicker">WORD BOOKS · 大纲全词</text>
+        <text class="n-title">单词书</text>
+        <text class="n-sub">今天想背哪一本？</text>
+        <view class="wb-hero-row">
+            <view class="wb-hero-stat">
+                <text class="wb-hero-num">{{todayCount}}</text>
+                <text class="wb-hero-label">今日已学</text>
+            </view>
+            <view class="wb-hero-stat">
+                <text class="wb-hero-num">{{streak}}</text>
+                <text class="wb-hero-label">连续天数</text>
+            </view>
+            <view class="wb-hero-stat">
+                <text class="wb-hero-num">{{learnedTotal}}</text>
+                <text class="wb-hero-label">已学会</text>
+            </view>
+            <view class="wb-hero-stat">
+                <text class="wb-hero-num">{{choppedCount}}</text>
+                <text class="wb-hero-label">已斩掉</text>
+            </view>
+        </view>
+        <view class="n-bar"><view class="n-bar-fill" style="width:{{todayPercent}}%"></view></view>
+        <text class="wb-hero-goal">今日目标 {{goal}} 词 · {{todayCount >= goal ? '已达成 ✦' : '还差 ' + (goal - todayCount) + ' 个'}}</text>
+    </view>
+
+    <view class="wb-load card" wx:if="{{loadFailed}}" bindtap="retryPack">
+        <text class="wb-load-title">词书资料包还没就绪</text>
+        <text class="wb-load-btn">轻点重新加载 ›</text>
+    </view>
+
+    <!-- ============ 书架：按考试大纲分类的全量词书 ============ -->
+    <block wx:if="{{view === 'shelf'}}">
+        <view class="section-head">
+            <text class="section-title">选一本开始</text>
+            <text class="section-hint">{{bookCount}} 本 · 考试大纲全量词表</text>
+        </view>
+
+        <view class="wb-book card" wx:for="{{books}}" wx:key="id"
+              data-id="{{item.id}}" bindtap="chooseBook">
+            <view class="wb-book-top">
+                <view class="n-icon wb-book-icon" style="background:{{item.tint}};color:{{item.color}}">{{item.icon}}</view>
+                <view class="wb-book-head">
+                    <text class="wb-book-en">{{item.en}}</text>
+                    <text class="wb-book-name">{{item.name}}</text>
+                </view>
+                <text class="wb-book-arrow" style="color:{{item.color}}">›</text>
+            </view>
+            <text class="wb-book-desc">{{item.desc}}</text>
+            <text class="wb-book-levels">{{item.levelSummary}}</text>
+            <view class="wb-book-progress">
+                <view class="n-bar">
+                    <view class="n-bar-fill" style="width:{{item.percent}}%;background:{{item.color}}"></view>
+                </view>
+                <text class="wb-book-count">{{item.learned}} / {{item.total}}</text>
+            </view>
+            <view class="wb-book-foot">
+                <text class="n-chip" style="background:{{item.tint}};color:{{item.color}}">{{item.done ? '已学完 · 可复习' : '开始背诵'}}</text>
+                <text class="n-chip n-chip-mint" wx:if="{{item.streak > 0}}">连续 {{item.streak}} 天</text>
+                <text class="n-chip n-chip-coral" wx:if="{{item.chopped > 0}}">已斩 {{item.chopped}}</text>
+                <text class="n-chip n-chip-violet">{{item.percent}}%</text>
+            </view>
+        </view>
+
+        <view class="wb-chopped card">
+            <view class="wb-chopped-head" bindtap="toggleChopped">
+                <text class="wb-chopped-title">已斩掉的单词 · {{choppedCount}}</text>
+                <text class="wb-chopped-toggle">{{showChopped ? '收起 ▲' : '查看 / 恢复 ▼'}}</text>
+            </view>
+            <view wx:if="{{showChopped}}">
+                <view class="wb-chopped-item" wx:for="{{choppedList}}" wx:key="w">
+                    <text class="wb-chopped-w">{{item.w}}</text>
+                    <text class="wb-chopped-m">{{item.mean}}</text>
+                    <text class="wb-chopped-back" data-word="{{item.w}}" catchtap="restoreWord">放回</text>
+                </view>
+                <text class="wb-chopped-empty" wx:if="{{choppedCount === 0}}">还没有斩掉任何词</text>
+            </view>
+        </view>
+    </block>
+
+    <!-- ============ 背诵：8 档筛选 + 先记词再翻面 + 斩词 ============ -->
+    <block wx:elif="{{view === 'recite'}}">
+        <view class="wb-study-head">
+            <text class="wb-study-name">{{activeName}}</text>
+            <text class="wb-study-count">{{cardIndex}} / {{cardTotal}}</text>
+        </view>
+        <view class="n-bar wb-study-bar"><view class="n-bar-fill" style="width:{{percent}}%"></view></view>
+
+        <view class="wb-levels">
+            <view class="wb-level-chip {{levelFilter === item.id ? 'wb-level-on' : ''}}"
+                  wx:for="{{levels}}" wx:key="id" data-id="{{item.id}}" bindtap="onLevel">
+                <text class="wb-level-name">{{item.name}}</text>
+                <text class="wb-level-count">{{item.count}}</text>
+            </view>
+        </view>
+
+        <view class="wb-card card" wx:if="{{!cardDone}}" bindtap="flipCard">
+            <view class="wb-card-front">
+                <view class="wb-card-badges">
+                    <text class="n-chip n-chip-brand">{{cardLevelName}}</text>
+                    <text class="n-chip n-chip-violet">真题 {{cardHits}} 次</text>
+                </view>
+                <text class="wb-word">{{word}}</text>
+                <text class="wb-ph">{{phoneticText}}</text>
+                <view class="wb-speak n-icon n-icon-brand" data-word="{{word}}" catchtap="speakWord">♪</view>
+                <text class="wb-flip-hint">{{showBack ? '轻点收起' : '轻点看含义与例句'}}</text>
+            </view>
+
+            <view class="wb-card-back" wx:if="{{showBack}}" catchtap="noop">
+                <text class="wb-back-label">含义</text>
+                <text class="wb-meaning">{{meaning}}</text>
+
+                <text class="wb-back-label wb-back-label-2">真题频次</text>
+                <view class="wb-facts">
+                    <text class="n-chip n-chip-violet">{{facts}}</text>
+                </view>
+
+                <view class="wb-wfs" wx:if="{{hasWfs}}">
+                    <text class="wb-back-label wb-back-label-2">词典变形</text>
+                    <view class="wb-wfs-row" wx:for="{{wfsLines}}" wx:key="id">
+                        <text class="wb-wfs-name">{{item.name}}</text>
+                        <text class="wb-wfs-val">{{item.value}}</text>
+                    </view>
+                </view>
+
+                <text class="wb-back-label wb-back-label-2">例句 · {{exCount}} 条</text>
+                <view class="wb-ex" wx:for="{{examples}}" wx:for-item="ex" wx:key="idx">
+                    <view class="wb-ex-text"><text wx:for="{{ex.parts}}" wx:for-item="p" wx:key="*this" class="{{p.hit ? 'wb-ex-hit' : ''}}">{{p.t}}</text></view>
+                    <text class="wb-ex-cn" wx:if="{{ex.cn}}">{{ex.cn}}</text>
+                    <view class="wb-ex-foot">
+                        <text class="wb-ex-src">{{ex.src}}</text>
+                        <text class="wb-ex-go" wx:if="{{ex.canGo}}" data-idx="{{ex.idx}}" catchtap="goExampleArticle">读原文 ›</text>
+                    </view>
+                </view>
+                <text class="wb-ex-empty" wx:if="{{exCount === 0}}">暂无例句</text>
+            </view>
+        </view>
+
+        <view class="wb-done card" wx:if="{{cardDone}}">
+            <view class="empty-circle">✓</view>
+            <text class="empty-title">这一档暂时没有可背的词</text>
+            <text class="empty-desc">换一档频次，或换一本书试试</text>
+            <view class="n-ghost wb-done-btn" catchtap="goShelf">回到书架</view>
+        </view>
+
+        <!-- 手动前后翻词：只看相邻词，可回看学过的词；过完一轮自动进入可循环的复习轮 -->
+        <view class="wb-actions" wx:if="{{!cardDone}}">
+            <view class="wb-nav">
+                <view class="wb-nav-btn wb-nav-prev" bindtap="prevCard">‹ 上一个</view>
+                <text class="wb-nav-round {{reviewRound ? 'wb-nav-round-on' : ''}}">{{roundText}}</text>
+                <view class="wb-nav-btn wb-nav-next" bindtap="nextCard">下一个 ›</view>
+            </view>
+
+            <view class="wb-grades">
+                <view class="wb-grade wb-grade-no" data-level="unknown" bindtap="grade">不认识</view>
+                <view class="wb-grade wb-grade-mid" data-level="fuzzy" bindtap="grade">模糊</view>
+                <view class="wb-grade wb-grade-yes" data-level="known" bindtap="grade">认识 ✓</view>
+            </view>
+            <view class="wb-chop-btn" data-word="{{word}}" bindtap="chopWord">✂ 很熟了 · 斩掉这个词</view>
+        </view>
+    </block>
+
+    <!-- ============ 快速复习 ============ -->
+    <block wx:elif="{{view === 'quick'}}">
+        <view class="wb-review-note card">
+            <text class="wb-review-title">快速复习</text>
+            <text class="wb-review-desc">先自己想，想不起来再点开看意思</text>
+            <view class="wb-review-meta">
+                <text class="n-chip n-chip-brand">词书 {{quickBooks}}</text>
+                <text class="n-chip n-chip-mint">生词本 {{quickNotebook}}</text>
+                <text class="n-chip n-chip-violet">共 {{quickCount}} 张</text>
+            </view>
+        </view>
+
+        <view class="wb-qcard card" wx:for="{{quickList}}" wx:key="key"
+              data-idx="{{index}}" bindtap="toggleQuick">
+            <view class="wb-qcard-top">
+                <view class="wb-qcard-word">
+                    <text class="wb-qw">{{item.w}}</text>
+                    <text class="wb-qph" wx:if="{{item.ph}}">{{item.ph}}</text>
+                </view>
+                <text class="wb-qfrom {{item.fromType === 'notebook' ? 'wb-qfrom-nb' : ''}}">{{item.from}}</text>
+            </view>
+            <view class="wb-qcard-foot">
+                <text class="wb-qdue">{{item.due}}</text>
+                <text class="wb-qspeak" data-word="{{item.w}}" catchtap="speakWord">♪ 发音</text>
+                <text class="wb-qtoggle">{{item.open ? '收起 ▲' : '看意思'}}</text>
+            </view>
+            <view class="wb-qmean" wx:if="{{item.open}}">{{item.mean}}</view>
+        </view>
+
+        <view class="wb-empty card" wx:if="{{quickCount === 0}}">
+            <view class="empty-circle">快</view>
+            <text class="empty-title">还没有要回看的词</text>
+            <text class="empty-desc">先去背几个词吧</text>
+            <view class="n-ghost wb-empty-btn" catchtap="goRecite">去背几个词</view>
+        </view>
+    </block>
+
+    <!-- ============ 读文章：命中集合已排除斩词 ============ -->
+    <block wx:else>
+        <view class="wb-review-note card">
+            <text class="wb-review-title">针对性复习 · 读文章</text>
+            <text class="wb-review-desc">按已学会的词，挑最值得重读的文章</text>
+            <view class="wb-review-meta">
+                <text class="n-chip n-chip-brand">参与统计 {{learnedTotal}} 词</text>
+                <text class="n-chip n-chip-coral">已排除斩词 {{choppedCount}}</text>
+                <text class="n-chip n-chip-mint">推荐 {{reviewCount}} 篇</text>
+            </view>
+        </view>
+
+        <view class="wb-reco card" wx:for="{{reviewList}}" wx:key="id"
+              data-id="{{item.id}}" data-kind="{{item.kind}}" bindtap="goArticle">
+            <view class="wb-reco-top">
+                <view class="n-icon n-icon-brand wb-reco-num">{{item.count}}</view>
+                <view class="wb-reco-main">
+                    <text class="wb-reco-title">{{item.title}}</text>
+                    <text class="wb-reco-sub">{{item.badge}}</text>
+                </view>
+                <text class="wb-reco-arrow">›</text>
+            </view>
+            <view class="wb-reco-words">
+                <text class="n-chip n-chip-mint" wx:for="{{item.words}}" wx:for-item="w" wx:key="*this">{{w}}</text>
+            </view>
+            <text class="wb-reco-hint">含 {{item.count}} 个背过的词 · 点开去读</text>
+        </view>
+
+        <view class="wb-empty card" wx:if="{{reviewCount === 0}}">
+            <view class="empty-circle">读</view>
+            <text class="empty-title">还没有可推荐的文章</text>
+            <text class="empty-desc">先去背几个词吧</text>
+            <view class="n-ghost wb-empty-btn" catchtap="goRecite">去背几个词</view>
+        </view>
+    </block>
+
+    <!-- 说明面板：口径 / 来源集中在这里，默认不展示给用户 -->
+    <view class="wb-mask" wx:if="{{showInfo}}" bindtap="closeInfo"></view>
+    <view class="wb-info card" wx:if="{{showInfo}}" catchtap="noop">
+        <view class="wb-info-head">
+            <text class="wb-info-title">关于词书数据</text>
+            <text class="wb-info-close" bindtap="closeInfo">×</text>
+        </view>
+        <text class="wb-info-p">词表来自 2024 考研英语（一）考试大纲词汇表、全国大学英语四、六级考试大纲（2016 修订版）的公开转录版，非教育部官方电子发布。</text>
+        <text class="wb-info-p">释义、音标与词形变形均逐字取自内置有道词典的完整词条与词形表，不做长度截断、不由模型生成；「词典变形」只列出词典给出的形式，不代替语法辨析。例句逐字取自对应考试真题原文，未在该考试真题出现的词改取有道双语例句。词书频次统一按冻结语料（考研英语一 + CET-4 仔细阅读）统计；CET-6 的 140 篇仔细阅读在首页「六级真题」专题里单独练习，不计入本书频次，故六级词书统一记为「未出现」。</text>
+        <text class="wb-info-p">频次 8 档：超高频 ≥50、高频 ≥25、中高频 ≥12、中频 ≥6、中低频 ≥3、低频 =2、极低频 =1、未出现 =0。</text>
+        <text class="wb-info-p">斩掉的词退出背诵、快速复习、进度分母，也不参与文章推荐的命中统计；可在书架「已斩掉的单词」里放回。</text>
+        <text class="wb-info-p">卡片里的段落编号为便于定位的顺序编号，非原卷段号；词典未收录的例句一律留空，不编造。</text>
+    </view>
+
+    <!-- 可全屏拖动的吉祥物：用系统头像，点开切换四个功能 + 换主题 -->
+    <view class="wb-pet-mask" wx:if="{{petOpen}}" bindtap="closePet"></view>
+    <view class="wb-pet-menu card" wx:if="{{petOpen}}"
+          style="left:{{petMenuX}}px;top:{{petMenuY}}px;">
+        <view class="wb-menu-head">
+            <text class="wb-menu-name">单词书</text>
+            <text class="wb-menu-tip">拖我移动 · 点我切换</text>
+        </view>
+        <view class="wb-menu-grid">
+            <view class="wb-menu-item {{view === item.id ? 'wb-menu-on' : ''}}"
+                  wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="onPetTab">
+                <text class="wb-menu-icon">{{item.icon}}</text>
+                <text class="wb-menu-label">{{item.label}}</text>
+            </view>
+        </view>
+        <view class="wb-menu-divider"></view>
+        <text class="wb-menu-sub">卡片配色</text>
+        <view class="wb-theme-row">
+            <view class="wb-theme-dot {{theme === item.id ? 'wb-theme-on' : ''}}"
+                  wx:for="{{themes}}" wx:key="id" data-id="{{item.id}}" bindtap="onTheme"
+                  style="background:{{item.swatch}}">
+                <text class="wb-theme-check" wx:if="{{theme === item.id}}">✓</text>
+            </view>
+        </view>
+        <view class="wb-menu-foot" bindtap="openInfo">关于词书数据 ›</view>
+    </view>
+
+    <view class="wb-pet {{petOpen ? 'wb-pet-on' : ''}}"
+          style="left:{{petX}}px;top:{{petY}}px;"
+          bindtouchstart="onPetStart" catchtouchmove="onPetMove"
+          bindtouchend="onPetEnd" bindtouchcancel="onPetEnd"
+          bindtap="onPetTap">
+        <image class="wb-pet-art" src="/assets/tab-wordbook-on.png" mode="aspectFill"></image>
+    </view>
+
+</view>
+

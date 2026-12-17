@@ -1,0 +1,81 @@
+<view class="page-wrap exam-page tp-page">
+
+    <view class="exam-hero tp-hero">
+        <view class="hero-deco hero-deco-a"></view>
+        <view class="hero-deco hero-deco-b"></view>
+        <view class="hero-top">
+            <text class="hero-tag">每日英语阅读 · 主题专题</text>
+            <text class="hero-title">往期文章 · 按主题读</text>
+            <text class="hero-sub">把同一方向的文章串成一条线，一次读透</text>
+        </view>
+        <view class="hero-stats">
+            <view class="hero-stat">
+                <text class="hero-num">{{totalArticles}}</text>
+                <text class="hero-label">篇文章</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{totalTopics}}</text>
+                <text class="hero-label">个专题</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{totalRead}}</text>
+                <text class="hero-label">已读</text>
+            </view>
+            <view class="hero-stat">
+                <text class="hero-num">{{percent}}%</text>
+                <text class="hero-label">完成度</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 两类专题共用同一套导航，靠背景色块区分 -->
+    <view class="view-tabs tp-tabs">
+        <view class="view-tab view-tab-on tp-tab-on">主题专题</view>
+        <view class="view-tab tp-tab-exam" bindtap="goExam">历年真题 ›</view>
+        <view class="view-tab tp-tab-cet4" bindtap="goCet4">四级真题 ›</view>
+        <view class="view-tab tp-tab-cet6" bindtap="goCet6">六级真题 ›</view>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">全部专题</text>
+        <text class="section-hint">查看全部</text>
+    </view>
+
+    <view class="tp-list">
+        <view class="paper-card card tp-card" wx:for="{{topics}}" wx:key="id"
+              data-id="{{item.id}}" bindtap="goTopic">
+            <view class="paper-badge tp-badge" style="background: {{item.tint}}; color: {{item.color}}">
+                <text class="tp-badge-icon">{{item.icon}}</text>
+                <text class="paper-badge-label">TOPIC</text>
+            </view>
+            <view class="paper-main">
+                <view class="paper-title-row">
+                    <text class="paper-title">{{item.name}}</text>
+                    <text class="paper-state tp-state" style="color: {{item.color}}; background: {{item.tint}}">{{item.count}} 篇</text>
+                </view>
+                <text class="paper-excerpt">{{item.desc}}</text>
+                <view class="paper-meta">
+                    <text class="paper-meta-item">{{item.en}}</text>
+                    <text class="paper-meta-dot">·</text>
+                    <text class="paper-meta-item">已读 {{item.readCount}} 篇</text>
+                    <text class="paper-meta-dot">·</text>
+                    <text class="paper-meta-item">完成 {{item.percent}}%</text>
+                </view>
+                <view class="paper-bar" wx:if="{{item.count > 0}}">
+                    <view class="paper-bar-fill" style="width: {{item.percent}}%; background: {{item.color}}"></view>
+                </view>
+            </view>
+            <text class="paper-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="reco card tp-tip">
+        <view class="reco-icon tp-tip-icon">读</view>
+        <view class="reco-main">
+            <text class="reco-title">怎么攒起来的</text>
+            <text class="reco-desc">内置精选按固定主题归档；每天联网生成的新文章会按标题与正文关键词自动归到最贴近的专题，归不准的先放进「每日新知」。读过的文章会自动记进完成度。</text>
+        </view>
+    </view>
+
+    <view class="footer-note">每天自动多一篇</view>
+</view>

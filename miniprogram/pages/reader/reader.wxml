@@ -1,0 +1,173 @@
+<view class="theme-scope {{themeClass}} {{themeAlt}}"
+      style="background:{{pageBg}}; color:{{textColor}}; --card:{{cardBg}}; --soft:{{softBg}}; --ink:{{textColor}}; --sub:{{subColor}}; --line:{{lineColor}}; --accent:{{accentColor}};">
+<view class="page-wrap reader-page" wx:if="{{viewState === 'ready'}}">
+
+    <view class="article-head card" wx:if="{{meta}}">
+        <view class="head-band" style="background: {{meta.color}}"></view>
+        <view class="head-body">
+            <view class="head-tags">
+                <text class="pill head-topic" style="color: {{meta.color}}; background: {{meta.tint}}">{{meta.topic}} · {{meta.level}}</text>
+                <text class="head-date">{{meta.date}}</text>
+            </view>
+            <text class="head-title">{{meta.title}}</text>
+            <text class="head-title-zh">{{meta.titleZh}}</text>
+            <text class="head-meta">{{meta.wordCount}} 词 · 约 {{meta.readMinutes}} 分钟 · {{meta.paragraphCount}} 段对照译文</text>
+        </view>
+    </view>
+
+    <view class="toolbar card">
+        <view class="tool-item {{showTranslation ? 'tool-on' : ''}}" bindtap="toggleTranslation">
+            <view class="tool-icon tool-icon-blue">译</view>
+            <text class="tool-text">对照译文</text>
+            <text class="tool-state">{{showTranslation ? '已开启' : '关闭'}}</text>
+        </view>
+        <view class="tool-item {{speechState !== 'idle' ? 'tool-on' : ''}}" bindtap="toggleRead">
+            <view class="tool-icon tool-icon-green">读</view>
+            <text class="tool-text">朗读全文</text>
+            <text class="tool-state">{{speechState === 'playing' ? '暂停' : (speechState === 'paused' ? '继续' : '播放')}}</text>
+        </view>
+        <view class="tool-item {{selectMode ? 'tool-on' : ''}}" bindtap="toggleSelectMode">
+            <view class="tool-icon tool-icon-orange">选</view>
+            <text class="tool-text">勾选生词</text>
+            <text class="tool-state">{{selectMode ? '已开启' : '关闭'}}</text>
+        </view>
+        <view class="tool-item" bindtap="openPrefs">
+            <view class="tool-icon tool-icon-eye">Aa</view>
+            <text class="tool-text">护眼字体</text>
+            <text class="tool-state">{{themeName}}</text>
+        </view>
+    </view>
+
+    <view class="hint-bar hint-active" wx:if="{{selectMode}}">
+        <text>选词模式：点任意单词即可收藏 / 移出。已收藏的词会变蓝，当前共 {{savedCount}} 个。</text>
+    </view>
+    <view class="hint-bar hint-blue" wx:elif="{{highlightWord}}">
+        <text>已高亮「{{highlightWord}}」{{highlightNote}}</text>
+        <text class="hint-action" bindtap="clearHighlight">清除高亮</text>
+    </view>
+    <view class="hint-bar" wx:else>
+        <text>点任意单词可查看释义、听发音并加入生词本；带虚线的是重点词。</text>
+    </view>
+
+    <view class="para card {{item.searchHit ? 'para-search-hit' : ''}}" wx:for="{{paragraphs}}" wx:for-index="pIndex" wx:key="id">
+        <view class="para-head">
+            <text class="para-no">{{item.no}}</text>
+            <text class="para-label">PARAGRAPH</text>
+        </view>
+        <view class="para-en {{pIndex === playingParagraph ? 'para-reading' : ''}}"
+              style="font-size:{{readerFontSize}}rpx; line-height:{{lineHeight}}; font-family:{{fontCss}}; color:{{textColor}};">
+            <text wx:for="{{item.tokens}}"
+                  wx:for-item="tk"
+                  wx:for-index="tkIndex"
+                  wx:key="key"
+                  class="tk {{tk.type === 'word' ? 'tk-word' : 'tk-plain'}} {{tk.saved ? 'tk-saved' : ''}} {{tk.hit ? 'tk-hit' : ''}} {{tk.hasGloss ? 'tk-gloss' : ''}}"
+                  data-p="{{pIndex}}"
+                  data-t="{{tkIndex}}"
+                  bindtap="onTokenTap">{{tk.text}}</text>
+        </view>
+        <view class="para-zh" wx:if="{{showTranslation}}">
+            <text class="zh-label">参考译文</text>
+            <text class="zh-text" style="font-size:{{readerFontSize - 5}}rpx;">{{item.zh}}</text>
+        </view>
+    </view>
+
+    <view class="after-card card">
+        <text class="after-title">读完记一笔</text>
+        <text class="after-desc">打个卡留个连击记录，顺手把没记住的词收进生词本。</text>
+        <view class="after-actions">
+            <view class="after-btn {{readDone ? 'after-btn-done' : ''}}" bindtap="markReadDone">{{readDone ? '今日已打卡 ✓' : '读完了 · 打卡'}}</view>
+        </view>
+        <text class="after-link" bindtap="goReview">顺手复习 {{savedCount}} 个生词 ›</text>
+    </view>
+</view>
+
+<view class="state card" wx:elif="{{viewState === 'error'}}">
+    <text class="state-title">没有找到这篇文章</text>
+    <text class="state-desc">它可能已经不在文章库里了，回首页挑一篇新的吧。</text>
+    <button class="primary-button" bindtap="goBackHome">回到首页</button>
+</view>
+
+<view class="speech-bar" wx:if="{{speechState !== 'idle'}}">
+    <view class="speech-top">
+        <text class="speech-label">朗读中 {{speechIndex + 1}} / {{speechTotal}} · {{speechMode}}</text>
+        <text class="speech-rate" bindtap="changeRate">{{rateLabel}}</text>
+    </view>
+    <text class="speech-text">{{currentSentence}}</text>
+    <text class="speech-word" wx:if="{{currentWord}}">正在读 · {{currentWord}}</text>
+    <view class="speech-actions">
+        <view class="speech-btn speech-btn-main" bindtap="toggleRead">{{speechState === 'playing' ? '暂停' : '继续'}}</view>
+        <view class="speech-btn speech-btn-last" bindtap="stopRead">停止</view>
+    </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{sheetShow}}" bindtap="closeSheet"></view>
+<view class="sheet card" wx:if="{{sheetShow}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+        <view class="sheet-word-box">
+            <text class="sheet-word">{{sheetWord}}</text>
+            <text class="sheet-ph" wx:if="{{sheetPhonetic}}">{{sheetPhonetic}}</text>
+        </view>
+        <text class="sheet-close" bindtap="closeSheet">关闭</text>
+    </view>
+    <view class="sheet-meaning">
+        <text class="sheet-label">词义</text>
+        <text class="sheet-meaning-text">{{sheetMeaning}}</text>
+    </view>
+    <view class="sheet-actions">
+        <view class="sheet-btn" bindtap="speakSheetWord">听发音</view>
+        <view class="sheet-btn sheet-btn-last" bindtap="findArticlesForWord">找含它的文章</view>
+    </view>
+    <button class="primary-button sheet-save {{sheetSaved ? 'sheet-save-on' : ''}}" bindtap="onSheetSave">{{sheetSaved ? '已收藏 · 点击移出生词本' : '加入生词本'}}</button>
+</view>
+
+<view class="pref-mask" wx:if="{{prefsShow}}" bindtap="closePrefs"></view>
+<view class="pref-sheet card" wx:if="{{prefsShow}}">
+    <view class="pref-head">
+        <text class="pref-title">护眼与字体</text>
+        <text class="pref-close" bindtap="closePrefs">完成</text>
+    </view>
+    <scroll-view class="pref-scroll" scroll-y="true">
+        <text class="pref-label">背景配色 · 当前 {{themeName}}</text>
+        <view class="pref-themes">
+            <view class="pref-theme {{theme === item.id ? 'pref-theme-on' : ''}}"
+                  wx:for="{{themes}}" wx:for-item="item" wx:key="id"
+                  data-id="{{item.id}}" bindtap="setTheme">
+                <view class="pref-swatch" style="background:{{item.card}}; border-color:{{item.line}};">
+                    <view class="pref-swatch-line" style="background:{{item.ink}}"></view>
+                    <view class="pref-swatch-line pref-swatch-short" style="background:{{item.sub}}"></view>
+                    <view class="pref-swatch-line pref-swatch-tiny" style="background:{{item.accent}}"></view>
+                </view>
+                <text class="pref-name">{{item.name}}</text>
+            </view>
+        </view>
+
+        <text class="pref-label">字体</text>
+        <view class="pref-fonts">
+            <view class="pref-font {{font === item.id ? 'pref-font-on' : ''}}"
+                  wx:for="{{fonts}}" wx:for-item="item" wx:key="id"
+                  data-id="{{item.id}}" bindtap="setFont">
+                <text class="pref-font-sample" style="font-family:{{item.css}};">Aa</text>
+                <text class="pref-name">{{item.name}}</text>
+            </view>
+        </view>
+
+        <text class="pref-label">正文字号 <text class="pref-value">{{fontSize}} rpx</text></text>
+        <view class="pref-size">
+            <view class="pref-size-btn" data-delta="-2" bindtap="bumpFont">A−</view>
+            <view class="pref-size-preview" style="font-size:{{fontSize}}rpx; line-height:{{lineHeight}}; font-family:{{fontCss}};">The quiet power of small habits</view>
+            <view class="pref-size-btn" data-delta="2" bindtap="bumpFont">A＋</view>
+        </view>
+
+        <text class="pref-label">行距</text>
+        <view class="pref-lines">
+            <view class="pref-line {{lineIndex === idx ? 'pref-line-on' : ''}}"
+                  wx:for="{{lineOptions}}" wx:for-item="item" wx:for-index="idx" wx:key="label"
+                  data-index="{{idx}}" bindtap="setLine">{{item.label}}</view>
+        </view>
+
+        <view class="pref-reset" bindtap="resetPrefs">恢复默认设置</view>
+        <text class="pref-tip">设置自动保存，阅读页与真题页同步生效。</text>
+    </scroll-view>
+</view>
+</view>

@@ -1,0 +1,91 @@
+<view class="page-wrap review-page">
+
+    <view class="rv-head">
+        <text class="rv-kicker">DAILY REVIEW</text>
+        <text class="rv-title">把收藏变成记住</text>
+        <text class="rv-sub">先自己想 3 秒，再翻面对答案</text>
+    </view>
+
+    <block wx:if="{{state === 'ready'}}">
+        <view class="rv-progress">
+            <text class="rv-progress-text">第 {{index}} / {{total}} 个</text>
+            <text class="rv-progress-side">记住 {{remembered}} · 待巩固 {{again}}</text>
+        </view>
+        <view class="rv-bar">
+            <view class="rv-bar-fill" style="width: {{percent}}%"></view>
+        </view>
+
+        <view class="rv-card card" wx:if="{{current}}">
+            <view class="rv-card-top">
+                <text class="rv-level">{{current.levelText}}</text>
+                <text class="rv-due">{{current.dueText}}</text>
+            </view>
+            <text class="rv-word">{{current.word}}</text>
+            <text class="rv-ph" wx:if="{{current.phonetic}}">{{current.phonetic}}</text>
+            <text class="rv-source">来自《{{current.sourceTitle}}》</text>
+
+            <view class="rv-hidden" wx:if="{{!revealed}}">
+                <text class="rv-hidden-tip">想不起来很正常，点开看一眼就好</text>
+            </view>
+            <view class="rv-meaning" wx:else>
+                <text class="rv-meaning-label">释义</text>
+                <text class="rv-meaning-text">{{current.meaning}}</text>
+            </view>
+
+            <view class="rv-actions">
+                <block wx:if="{{!revealed}}">
+                    <view class="rv-speak" bindtap="speakWord">听发音</view>
+                    <button class="primary-button rv-reveal" bindtap="reveal">显示释义</button>
+                </block>
+                <block wx:else>
+                    <view class="rv-grade rv-grade-no" data-yes="0" bindtap="grade">没记住</view>
+                    <view class="rv-grade rv-grade-yes" data-yes="1" bindtap="grade">记住了</view>
+                </block>
+            </view>
+        </view>
+
+        <view class="rv-tip card">
+            <text class="rv-tip-title">怎么算「记住了」</text>
+            <text class="rv-tip-line">能说出中文意思就算，拼不出完整单词也没关系。</text>
+            <text class="rv-tip-line">记住 → 间隔依次拉到 1 / 2 / 4 / 7 / 15 / 30 天；没记住 → 10 分钟后重来。</text>
+        </view>
+    </block>
+
+    <view class="rv-done card" wx:if="{{state === 'done'}}">
+        <view class="done-circle">✓</view>
+        <text class="done-title">这一轮完成啦</text>
+        <text class="done-sub">比多收藏十个词更值钱的是这一个动作</text>
+        <view class="done-stats">
+            <view class="done-stat">
+                <text class="done-num">{{remembered}}</text>
+                <text class="done-label">记住</text>
+            </view>
+            <view class="done-line"></view>
+            <view class="done-stat">
+                <text class="done-num">{{again}}</text>
+                <text class="done-label">待巩固</text>
+            </view>
+            <view class="done-line"></view>
+            <view class="done-stat">
+                <text class="done-num">{{streak}}</text>
+                <text class="done-label">连续天数</text>
+            </view>
+        </view>
+        <text class="done-note">还有 {{dueLeft}} 个词到期，随时可以再来一轮。</text>
+        <view class="done-wrong" wx:if="{{wrongWords.length > 0}}">
+            <text class="done-wrong-label">这轮没记住</text>
+            <text class="done-wrong-words">{{wrongWordsStr}}</text>
+        </view>
+        <button class="primary-button done-btn" wx:if="{{wrongWords.length > 0}}" bindtap="restartWrong">只练没记住的</button>
+        <view class="soft-button done-btn" bindtap="goWords">回生词本</view>
+    </view>
+
+    <view class="empty-state card" wx:if="{{state === 'empty'}}">
+        <view class="empty-circle">本</view>
+        <text class="empty-title">生词本还是空的</text>
+        <text class="empty-desc">读文章时点任意单词收进生词本，回来就能开始复习。</text>
+        <button class="primary-button empty-button" bindtap="goHome">去读今日文章</button>
+    </view>
+
+    <view class="footer-note">复习记录保存在本机 · 记住了才会拉长间隔</view>
+</view>

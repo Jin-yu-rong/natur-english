@@ -1,0 +1,339 @@
+/* 主题专题：与真题专题共用同一套版式，只用青绿色块区分内容类别。
+   下列 exam-hero / view-tabs / paper-card / reco 的数值与 pages/exam/exam.wxss 保持一致。 */
+.tp-page {
+    padding-bottom: 100rpx;
+}
+
+.exam-hero {
+    position: relative;
+    box-sizing: border-box;
+    padding: 38rpx 34rpx 30rpx;
+    border-radius: 30rpx;
+    overflow: hidden;
+    box-shadow: 0 16rpx 40rpx rgba(48, 150, 125, 0.22);
+}
+
+.tp-hero {
+    background: linear-gradient(125deg, #2f8f7e 0%, #3fa08c 50%, #6cc3a4 100%);
+}
+
+.hero-deco {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-deco-a {
+    top: -90rpx;
+    right: -50rpx;
+    width: 260rpx;
+    height: 260rpx;
+}
+
+.hero-deco-b {
+    bottom: -110rpx;
+    left: 40rpx;
+    width: 200rpx;
+    height: 200rpx;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.hero-top {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-tag {
+    align-self: flex-start;
+    padding: 5rpx 18rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+    font-size: 21rpx;
+    letter-spacing: 2rpx;
+}
+
+.hero-title {
+    margin-top: 20rpx;
+    color: #ffffff;
+    font-size: 42rpx;
+    font-weight: 700;
+    letter-spacing: 2rpx;
+}
+
+.hero-sub {
+    margin-top: 10rpx;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 23rpx;
+    line-height: 1.6;
+}
+
+.hero-stats {
+    position: relative;
+    display: flex;
+    margin-top: 34rpx;
+    padding-top: 26rpx;
+    border-top: 2rpx solid rgba(255, 255, 255, 0.18);
+}
+
+.hero-stat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hero-num {
+    color: #ffffff;
+    font-size: 38rpx;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.hero-label {
+    margin-top: 8rpx;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 21rpx;
+}
+
+/* 两类专题的切换条：左边青绿（当前），右边蓝紫（真题） */
+.view-tabs {
+    display: flex;
+    margin: 36rpx 0 22rpx;
+    padding: 6rpx;
+    border-radius: 22rpx;
+    background: #eaf0fa;
+}
+
+.view-tab {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 66rpx;
+    border-radius: 18rpx;
+    color: #7c879b;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.view-tab-on {
+    background: #ffffff;
+    box-shadow: 0 4rpx 14rpx rgba(74, 118, 232, 0.12);
+}
+
+.tp-tab-on {
+    color: #2f9c86;
+}
+
+.tp-tab-exam {
+    color: #5b62ce;
+    background: rgba(91, 98, 206, 0.08);
+}
+
+.tp-tab-cet4 {
+    color: #b5752f;
+    background: rgba(192, 122, 62, 0.09);
+}
+
+.tp-tab-cet6 {
+    color: #2f6f8f;
+    background: rgba(47, 111, 143, 0.09);
+}
+
+/* 专题卡：与真题篇目卡同构，左侧色块区分专题 */
+.paper-card {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18rpx;
+    padding: 26rpx 24rpx;
+}
+
+.paper-badge {
+    display: flex;
+    width: 82rpx;
+    height: 82rpx;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22rpx;
+}
+
+.tp-badge-icon {
+    font-size: 34rpx;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.paper-badge-label {
+    margin-top: 2rpx;
+    font-size: 16rpx;
+    letter-spacing: 2rpx;
+    opacity: 0.8;
+}
+
+.paper-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 22rpx;
+    overflow: hidden;
+}
+
+.paper-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.paper-title {
+    flex: 1;
+    color: #2b3445;
+    font-size: 27rpx;
+    font-weight: 700;
+}
+
+.paper-state {
+    flex-shrink: 0;
+    margin-left: 12rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 999rpx;
+    font-size: 20rpx;
+}
+
+.paper-excerpt {
+    display: block;
+    margin-top: 10rpx;
+    overflow: hidden;
+    color: #7c879b;
+    font-size: 22rpx;
+    line-height: 1.55;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.paper-meta {
+    display: flex;
+    align-items: center;
+    margin-top: 12rpx;
+}
+
+.paper-meta-item {
+    color: #98a3b6;
+    font-size: 21rpx;
+}
+
+.paper-meta-dot {
+    margin: 0 10rpx;
+    color: #c8d2e2;
+    font-size: 20rpx;
+}
+
+.paper-bar {
+    height: 8rpx;
+    margin-top: 14rpx;
+    border-radius: 999rpx;
+    overflow: hidden;
+    background: #eef2f8;
+}
+
+.paper-bar-fill {
+    height: 100%;
+    border-radius: 999rpx;
+}
+
+.paper-arrow {
+    flex-shrink: 0;
+    margin-left: 10rpx;
+    color: #c8d2e2;
+    font-size: 40rpx;
+    font-weight: 300;
+    line-height: 1;
+}
+
+/* 说明卡与真题页推荐卡同构 */
+.reco {
+    display: flex;
+    align-items: center;
+    margin-top: 26rpx;
+    padding: 26rpx;
+    background: linear-gradient(110deg, #ffffff 0%, #f2f9f6 100%);
+}
+
+.reco-icon {
+    display: flex;
+    width: 66rpx;
+    height: 66rpx;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20rpx;
+    background: #e2f2ec;
+    color: #2f9c86;
+    font-size: 30rpx;
+    font-weight: 700;
+}
+
+.reco-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 20rpx;
+}
+
+.reco-title {
+    color: #2b3445;
+    font-size: 28rpx;
+    font-weight: 700;
+}
+
+.reco-desc {
+    margin-top: 8rpx;
+    color: #7c879b;
+    font-size: 22rpx;
+    line-height: 1.55;
+}
+
+.footer-note {
+    margin-top: 40rpx;
+    text-align: center;
+    font-size: 22rpx;
+    color: #aab4c4;
+}
+
+
+/* ===== Natur 视觉升级 v2 · 纯样式覆盖层 =====
+ * 只覆盖颜色 / 圆角 / 阴影 / 间距；不改选择器名、事件、data 字段与布局结构。
+ * 追加在文件末尾，优先级高于本页原有规则。
+ */
+.page-wrap {
+    background: linear-gradient(168deg, #edf0ff 0%, #f5f8ff 38%, #fdf7f3 100%);
+}
+.card {
+    border-radius: 32rpx;
+    background: #ffffff;
+    border: 1rpx solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 18rpx 44rpx rgba(72, 88, 158, 0.10), 0 2rpx 8rpx rgba(72, 88, 158, 0.04);
+}
+.section-head { margin: 48rpx 6rpx 22rpx; }
+.section-title { font-size: 34rpx; color: #232a45; letter-spacing: 0.5rpx; }
+.section-hint { color: #8792ab; }
+.primary-button {
+    background: linear-gradient(118deg, #6272ff 0%, #7c6bff 100%);
+    border-radius: 26rpx;
+    box-shadow: 0 14rpx 30rpx rgba(98, 114, 255, 0.30);
+    letter-spacing: 1rpx;
+}
+.soft-button { background: #edf0ff; color: #5b6cff; border-radius: 24rpx; }
+.empty-circle {
+    background: linear-gradient(135deg, #e9edff 0%, #f6e9ff 100%);
+    color: #5b6cff;
+    box-shadow: 0 12rpx 28rpx rgba(98, 114, 255, 0.16);
+}
+.footer-note { color: #a3adc2; letter-spacing: 0.5rpx; }
+.hero-kicker { color: #5b6cff; }
+.hero-title { color: #232a45; letter-spacing: 0.5rpx; }
+
+/* 专题总览：彩色专题卡 */

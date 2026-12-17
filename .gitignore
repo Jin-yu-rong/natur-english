@@ -1,0 +1,10 @@
+node_modules/
+miniprogram_npm/
+.workbuddy/
+.wbapp*
+project.private.config.json
+.env*
+*.log
+*.pem
+*.key
+.DS_Store

@@ -1,0 +1,88 @@
+<view class="page-wrap words-page">
+
+    <view class="words-hero">
+        <text class="hero-kicker">MY WORDBOOK</text>
+        <text class="hero-title">我的生词本</text>
+        <view class="stat-row">
+            <view class="stat">
+                <text class="stat-num">{{total}}</text>
+                <text class="stat-label">收藏单词</text>
+            </view>
+            <view class="stat-line"></view>
+            <view class="stat">
+                <text class="stat-num">{{articleCount}}</text>
+                <text class="stat-label">来源文章</text>
+            </view>
+            <view class="stat-line"></view>
+            <view class="stat">
+                <text class="stat-num">{{dueCount}}</text>
+                <text class="stat-label">待复习</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="review-entry card" wx:if="{{total > 0}}" bindtap="goReview">
+        <view class="review-entry-left">
+            <text class="review-entry-title">{{dueTitle}}</text>
+            <text class="review-entry-sub">{{dueSub}}</text>
+            <text class="review-entry-meta">已掌握 {{masteredCount}} 个 · 记住了间隔会拉长</text>
+        </view>
+        <text class="review-entry-go">去复习 ›</text>
+    </view>
+
+    <view class="input-box card" wx:if="{{total > 0}}">
+        <text class="input-icon">找</text>
+        <input class="input"
+               value="{{keyword}}"
+               placeholder="在本子里找单词或释义"
+               placeholder-class="input-placeholder"
+               bindinput="onInput" />
+        <text class="input-clear" wx:if="{{keyword}}" bindtap="clearKeyword">清除</text>
+    </view>
+
+    <view class="section-head" wx:if="{{total > 0}}">
+        <text class="section-title">全部单词</text>
+        <text class="section-hint">{{filtered.length}} 个 · 点单词可筛选文章</text>
+    </view>
+
+    <view wx:if="{{filtered.length > 0}}">
+        <view class="word-item card" wx:for="{{filtered}}" wx:key="word" data-word="{{item.word}}" bindtap="goFilter">
+            <view class="word-top">
+                <view class="word-line">
+                    <text class="word-text">{{item.word}}</text>
+                    <text class="word-ph" wx:if="{{item.phonetic}}">{{item.phonetic}}</text>
+                </view>
+                <text class="word-date">{{item.dateText}}</text>
+            </view>
+            <text class="word-meaning {{item.hasGloss ? '' : 'word-meaning-muted'}}">{{item.meaning}}</text>
+            <text class="word-source">来自《{{item.sourceTitle}}》</text>
+            <view class="word-meta">
+                <text class="word-level">{{item.levelText}}</text>
+                <text class="word-due {{item.dueSoon ? 'word-due-soon' : ''}}">{{item.dueText}}</text>
+                <text class="word-review">{{item.reviewText}}</text>
+            </view>
+            <view class="word-bottom">
+                <text class="word-filter-hint">找含它的文章 ›</text>
+                <view class="word-actions">
+                    <text class="word-btn" data-word="{{item.word}}" catchtap="speakWord">发音</text>
+                    <text class="word-btn word-btn-remove" data-word="{{item.word}}" catchtap="removeWord">移出</text>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <view class="empty-state card" wx:if="{{total > 0 && filtered.length === 0}}">
+        <view class="empty-circle">?</view>
+        <text class="empty-title">没有匹配的单词</text>
+        <text class="empty-desc">换个关键词，或者点上面的「清除」看全部。</text>
+    </view>
+
+    <view class="empty-state card" wx:if="{{total === 0}}">
+        <view class="empty-circle">本</view>
+        <text class="empty-title">生词本还是空的</text>
+        <text class="empty-desc">读文章时点任意单词，或打开「勾选生词」模式，就能把它收进来。</text>
+        <button class="primary-button empty-button" bindtap="goHome">去读今日文章</button>
+    </view>
+
+    <view class="footer-note">进度保存在本机</view>
+</view>

@@ -1,0 +1,108 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/reader/reader",
+    "pages/search/search",
+    "pages/words/words",
+    "pages/review/review",
+    "pages/topics/topics",
+    "pages/topic/topic",
+    "pages/exam/exam",
+    "pages/cet4/cet4",
+    "pages/quiz/quiz",
+    "pages/wordbook/wordbook"
+  ],
+  "subpackages": [
+    {
+      "root": "wordIndex",
+      "name": "wordIndex",
+      "pages": []
+    },
+    {
+      "root": "examData",
+      "name": "examData",
+      "pages": ["pages/blank/blank"]
+    },
+    {
+      "root": "wbBook",
+      "name": "wbBook",
+      "pages": ["pages/blank/blank"]
+    },
+    {
+      "root": "wbCards2",
+      "name": "wbCards2",
+      "pages": ["pages/blank/blank"]
+    },
+    {
+      "root": "wbCards3",
+      "name": "wbCards3",
+      "pages": ["pages/blank/blank"]
+    },
+    {
+      "root": "wbCards4",
+      "name": "wbCards4",
+      "pages": ["pages/blank/blank"]
+    },
+    {
+      "root": "cet6Data",
+      "name": "cet6Data",
+      "pages": ["pages/blank/blank", "pages/cet6/cet6"]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["examData"]
+    },
+    "pages/wordbook/wordbook": {
+      "network": "all",
+      "packages": ["wbBook"]
+    },
+    "pages/topics/topics": {
+      "network": "all",
+      "packages": ["cet6Data"]
+    }
+  },
+  "window": {
+    "navigationBarTitleText": "每日英语阅读",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f8fd",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#9aa6b8",
+    "selectedColor": "#4a76e8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "每日阅读",
+        "iconPath": "assets/tab-read.png",
+        "selectedIconPath": "assets/tab-read-on.png"
+      },
+      {
+        "pagePath": "pages/search/search",
+        "text": "找文章",
+        "iconPath": "assets/tab-search.png",
+        "selectedIconPath": "assets/tab-search-on.png"
+      },
+      {
+        "pagePath": "pages/words/words",
+        "text": "生词本",
+        "iconPath": "assets/tab-words.png",
+        "selectedIconPath": "assets/tab-words-on.png"
+      },
+      {
+        "pagePath": "pages/wordbook/wordbook",
+        "text": "单词书",
+        "iconPath": "assets/tab-wordbook.png",
+        "selectedIconPath": "assets/tab-wordbook-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

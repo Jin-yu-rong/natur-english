@@ -1,0 +1,459 @@
+/* 单词书页：独立的 --wb-* 主题 token，只在 .wb-page 作用域内生效。
+ * 做题页 / 阅读页用 --card / --ink / --accent 注入 5 套护眼主题，这里一律不碰，
+ * 也不改 app.wxss 的全局变量，保证两套主题体系物理隔离、互不重合。
+ * 四套单词书配色均为本项目新配色，不复制任何参考图或做题页主题。 */
+.wb-page {
+    --wb-ink: #232a45;
+    --wb-sub: #8792ab;
+    --wb-line: #e8ecf8;
+    --wb-brand: #5b6cff;
+    --wb-brand-2: #7b6bff;
+    --wb-soft: #edf0ff;
+    --wb-card: #ffffff;
+    --wb-bg-1: #e9eeff;
+    --wb-bg-2: #f3f7ff;
+    --wb-bg-3: #fdf6f1;
+    --wb-glow-a: rgba(108, 128, 255, 0.20);
+    --wb-glow-b: rgba(255, 168, 128, 0.18);
+    --wb-glow-c: rgba(92, 214, 190, 0.16);
+    --wb-mint: #2fc4a8;
+    --wb-coral: #ff8a65;
+    padding-top: 28rpx;
+    padding-bottom: 120rpx;
+    min-height: 100vh;
+    position: relative;
+    z-index: 0;        /* 建立独立层叠上下文，让 z-index:-1 的光斑留在背景层 */
+    overflow: hidden;
+    background: linear-gradient(168deg, var(--wb-bg-1) 0%, var(--wb-bg-2) 42%, var(--wb-bg-3) 100%);
+}
+
+/* 四套卡片配色：改的全是 --wb-* 局部变量，做题页主题不受影响 */
+.wb-page.wb-theme-mint {
+    --wb-ink: #173b39;
+    --wb-sub: #6f9a95;
+    --wb-line: #d9f0e9;
+    --wb-brand: #18a98c;
+    --wb-brand-2: #46c9a3;
+    --wb-soft: #e2f7ef;
+    --wb-bg-1: #dcf5ec;
+    --wb-bg-2: #effbf6;
+    --wb-bg-3: #fdf8ec;
+    --wb-glow-a: rgba(24, 169, 140, 0.20);
+    --wb-glow-b: rgba(255, 205, 112, 0.18);
+    --wb-glow-c: rgba(92, 214, 190, 0.18);
+}
+.wb-page.wb-theme-peach {
+    --wb-ink: #4a2f2b;
+    --wb-sub: #a2847d;
+    --wb-line: #fbe6dc;
+    --wb-brand: #ef7a54;
+    --wb-brand-2: #f5a06c;
+    --wb-soft: #fff0e8;
+    --wb-bg-1: #ffe9dc;
+    --wb-bg-2: #fff5ed;
+    --wb-bg-3: #fdf1f6;
+    --wb-glow-a: rgba(239, 122, 84, 0.20);
+    --wb-glow-b: rgba(255, 196, 128, 0.22);
+    --wb-glow-c: rgba(214, 142, 190, 0.14);
+}
+.wb-page.wb-theme-violet {
+    --wb-ink: #332a52;
+    --wb-sub: #8e86ad;
+    --wb-line: #ebe4fa;
+    --wb-brand: #8163e8;
+    --wb-brand-2: #a785f2;
+    --wb-soft: #f0eaff;
+    --wb-bg-1: #eae2ff;
+    --wb-bg-2: #f5f0ff;
+    --wb-bg-3: #fdf1f8;
+    --wb-glow-a: rgba(129, 99, 232, 0.20);
+    --wb-glow-b: rgba(226, 150, 220, 0.18);
+    --wb-glow-c: rgba(120, 160, 255, 0.16);
+}
+
+/* 背景光斑：纯 CSS，无图片；不拦截触摸 */
+.wb-deco {
+    position: absolute;
+    z-index: -1;   /* 在页面渐变之上、所有卡片之下，绝不遮挡文字与点击 */
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(36rpx);
+}
+.wb-deco-a { width: 460rpx; height: 460rpx; top: -140rpx; right: -150rpx; background: var(--wb-glow-a); }
+.wb-deco-b { width: 380rpx; height: 380rpx; top: 620rpx; left: -190rpx; background: var(--wb-glow-b); }
+.wb-deco-c { width: 520rpx; height: 520rpx; bottom: 60rpx; right: -230rpx; background: var(--wb-glow-c); }
+.wb-page > .wb-hero,
+.wb-page > .card,
+.wb-page > .section-head,
+.wb-page > .wb-levels,
+.wb-page > .wb-study-head,
+.wb-page > .wb-study-bar,
+.wb-page > .wb-actions { position: relative; z-index: 1; }
+/* 上面 .wb-page > .card 的特异性是 (0,2,0)，会盖过单类选择器。
+   吉祥物菜单与说明面板同样带 card 类且是 .wb-page 直接子节点，
+   必须显式用更高特异性把 fixed / 高 z-index 抢回来，否则菜单会被
+   relative + left/top 位移推到屏幕外（IDE 实测发现）。 */
+.wb-page > .wb-pet-menu.card { position: fixed; z-index: 81; }
+.wb-page > .wb-info.card { position: fixed; z-index: 61; }
+
+.n-chip-brand { background: var(--wb-soft); color: var(--wb-brand); }
+
+/* ---- 顶部 hero ---- */
+.wb-page .wb-hero {
+    padding: 40rpx 36rpx 34rpx;
+    margin-bottom: 30rpx;
+    border-radius: 36rpx;
+    background: linear-gradient(135deg, var(--wb-brand) 0%, var(--wb-brand-2) 100%);
+    box-shadow: 0 20rpx 44rpx var(--wb-glow-a);
+    overflow: hidden;
+}
+.wb-page .wb-hero::before { display: none; }
+.wb-page .wb-hero::after {
+    content: '';
+    position: absolute;
+    top: -90rpx;
+    right: -70rpx;
+    width: 280rpx;
+    height: 280rpx;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+}
+.wb-hero .n-title { margin-top: 14rpx; position: relative; color: #ffffff; }
+.wb-hero .n-kicker { position: relative; color: rgba(255, 255, 255, 0.78); }
+.wb-hero .n-sub { margin-top: 12rpx; max-width: 540rpx; position: relative; color: rgba(255, 255, 255, 0.88); }
+.wb-hero-row {
+    position: relative;
+    display: flex;
+    margin: 32rpx 0 22rpx;
+}
+.wb-hero-stat { flex: 1; display: flex; flex-direction: column; }
+.wb-hero-num { font-size: 42rpx; font-weight: 800; color: #ffffff; line-height: 1.1; }
+.wb-hero-label { margin-top: 6rpx; font-size: 22rpx; color: rgba(255, 255, 255, 0.78); }
+.wb-hero .n-bar { position: relative; background: rgba(255, 255, 255, 0.28); }
+.wb-hero .n-bar-fill { background: #ffffff; }
+.wb-hero-goal {
+    position: relative;
+    display: block;
+    margin-top: 14rpx;
+    font-size: 22rpx;
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+}
+
+.wb-load { padding: 28rpx; margin-bottom: 26rpx; }
+.wb-load-title { display: block; font-size: 28rpx; font-weight: 700; color: var(--wb-ink); }
+.wb-load-btn { display: block; margin-top: 12rpx; font-size: 25rpx; font-weight: 700; color: var(--wb-brand); }
+
+/* ---- 书架 ---- */
+.wb-book { padding: 30rpx; margin-bottom: 24rpx; }
+.wb-book-top { display: flex; align-items: center; }
+.wb-book-icon { font-size: 32rpx; border-radius: 26rpx; }
+.wb-book-head { flex: 1; margin-left: 22rpx; display: flex; flex-direction: column; min-width: 0; }
+.wb-book-en { font-size: 20rpx; font-weight: 700; letter-spacing: 2.5rpx; color: var(--wb-sub); }
+.wb-book-name { margin-top: 6rpx; font-size: 32rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-book-arrow { font-size: 46rpx; font-weight: 300; line-height: 1; }
+.wb-book-desc { display: block; margin-top: 22rpx; font-size: 25rpx; line-height: 1.75; color: var(--wb-ink); opacity: 0.78; }
+.wb-book-levels {
+    display: block;
+    margin-top: 14rpx;
+    font-size: 21rpx;
+    line-height: 1.6;
+    color: var(--wb-brand);
+    font-weight: 600;
+}
+.wb-book-progress { display: flex; align-items: center; margin-top: 24rpx; }
+.wb-book-progress .n-bar { flex: 1; }
+.wb-book-count { margin-left: 18rpx; font-size: 23rpx; font-weight: 700; color: var(--wb-sub); }
+.wb-book-foot { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
+.wb-book-foot .n-chip { margin: 0 12rpx 8rpx 0; }
+
+.wb-chopped { padding: 26rpx 28rpx; margin-bottom: 24rpx; }
+.wb-chopped-head { display: flex; align-items: center; justify-content: space-between; }
+.wb-chopped-title { font-size: 27rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-chopped-toggle { font-size: 22rpx; font-weight: 700; color: var(--wb-brand); }
+.wb-chopped-item {
+    display: flex;
+    align-items: center;
+    margin-top: 20rpx;
+    padding-top: 18rpx;
+    border-top: 2rpx dashed var(--wb-line);
+}
+.wb-chopped-w { font-size: 27rpx; font-weight: 800; color: var(--wb-ink); flex-shrink: 0; }
+.wb-chopped-m {
+    flex: 1;
+    margin: 0 16rpx;
+    font-size: 21rpx;
+    color: var(--wb-sub);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.wb-chopped-back {
+    flex-shrink: 0;
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    background: var(--wb-soft);
+    color: var(--wb-brand);
+    font-size: 21rpx;
+    font-weight: 700;
+}
+.wb-chopped-empty { display: block; margin-top: 18rpx; font-size: 23rpx; color: var(--wb-sub); }
+
+/* ---- 背诵词卡 ---- */
+.wb-study-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 10rpx 16rpx; }
+.wb-study-name { font-size: 30rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-study-count { font-size: 24rpx; font-weight: 700; color: var(--wb-sub); }
+.wb-study-bar { margin-bottom: 26rpx; }
+
+.wb-levels { display: flex; flex-wrap: wrap; margin: 0 0 24rpx; }
+.wb-level-chip {
+    display: flex;
+    align-items: baseline;
+    padding: 12rpx 18rpx;
+    margin: 0 12rpx 12rpx 0;
+    border-radius: 999rpx;
+    background: var(--wb-card);
+    border: 1rpx solid var(--wb-line);
+}
+.wb-level-on {
+    background: linear-gradient(118deg, var(--wb-brand) 0%, var(--wb-brand-2) 100%);
+    border-color: transparent;
+    box-shadow: 0 10rpx 22rpx var(--wb-glow-a);
+}
+.wb-level-name { font-size: 22rpx; font-weight: 700; color: var(--wb-ink); }
+.wb-level-count { margin-left: 8rpx; font-size: 19rpx; color: var(--wb-sub); }
+.wb-level-on .wb-level-name { color: #ffffff; }
+.wb-level-on .wb-level-count { color: rgba(255, 255, 255, 0.82); }
+
+.wb-card {
+    padding: 40rpx 34rpx;
+    margin-bottom: 28rpx;
+    border-radius: 36rpx;
+    background: var(--wb-card);
+    border-top: 8rpx solid var(--wb-brand);
+}
+.wb-card-front { display: flex; flex-direction: column; align-items: center; padding: 34rpx 0 18rpx; }
+.wb-word { margin-top: 26rpx; font-size: 76rpx; font-weight: 800; letter-spacing: 1rpx; color: var(--wb-ink); text-align: center; word-break: break-all; }
+.wb-ph { margin-top: 12rpx; font-size: 27rpx; color: var(--wb-sub); }
+.wb-speak { margin-top: 26rpx; width: 88rpx; height: 88rpx; border-radius: 50%; font-size: 40rpx; background: var(--wb-soft); color: var(--wb-brand); }
+.wb-flip-hint { margin-top: 26rpx; font-size: 23rpx; color: var(--wb-sub); }
+
+.wb-card-back { margin-top: 30rpx; padding-top: 30rpx; border-top: 2rpx dashed var(--wb-line); animation: wb-fade-in 0.24s ease-out; }
+@keyframes wb-fade-in { from { opacity: 0; transform: translateY(12rpx); } to { opacity: 1; transform: translateY(0); } }
+.wb-back-label { display: block; font-size: 21rpx; font-weight: 700; letter-spacing: 2rpx; color: var(--wb-sub); }
+.wb-back-label-2 { margin-top: 30rpx; }
+/* 释义逐字展示完整词条，不截断、不折叠：长词条靠页面自然滚动阅读 */
+.wb-meaning { display: block; margin-top: 12rpx; font-size: 29rpx; line-height: 1.8; font-weight: 600; color: var(--wb-ink); word-break: break-word; }
+.wb-facts { display: flex; flex-wrap: wrap; margin-top: 14rpx; }
+.wb-facts .n-chip { margin: 0 12rpx 10rpx 0; }
+
+/* 权威词典词形表：逐字展示，不把语料命中词形冒充语法变形 */
+.wb-wfs { margin-top: 4rpx; }
+.wb-wfs-row { display: flex; align-items: flex-start; margin-top: 10rpx; padding: 10rpx 16rpx; border-radius: 14rpx; background: var(--wb-soft); }
+.wb-wfs-name { width: 150rpx; flex-shrink: 0; font-size: 22rpx; line-height: 1.6; color: var(--wb-sub); }
+.wb-wfs-val { flex: 1; font-size: 24rpx; line-height: 1.6; font-weight: 700; color: var(--wb-ink); word-break: break-word; }
+
+.wb-ex { margin-top: 18rpx; padding: 22rpx; border-radius: 22rpx; background: var(--wb-soft); }
+.wb-ex-text { font-size: 25rpx; line-height: 1.85; color: var(--wb-ink); }
+.wb-ex-hit { color: var(--wb-brand); font-weight: 800; background: rgba(255, 255, 255, 0.72); border-radius: 6rpx; }
+.wb-ex-cn { display: block; margin-top: 12rpx; font-size: 23rpx; line-height: 1.7; color: var(--wb-sub); }
+.wb-ex-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14rpx; }
+.wb-ex-src { font-size: 21rpx; color: var(--wb-sub); flex: 1; margin-right: 16rpx; }
+.wb-ex-go { font-size: 22rpx; font-weight: 700; color: var(--wb-brand); flex-shrink: 0; }
+.wb-ex-empty { display: block; margin-top: 18rpx; padding: 20rpx; border-radius: 18rpx; background: var(--wb-soft); font-size: 23rpx; color: var(--wb-sub); }
+
+/* 操作区：所有按钮等宽等高、统一间距，解决排版不齐 */
+.wb-actions { margin-top: 4rpx; }
+.wb-nav { display: flex; align-items: center; margin: 0 0 16rpx; }
+.wb-nav-btn {
+    flex: 1;
+    height: 88rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-radius: 24rpx;
+    background: var(--wb-card);
+    border: 1rpx solid var(--wb-line);
+    color: var(--wb-brand);
+    font-size: 24rpx;
+    font-weight: 700;
+}
+.wb-nav-prev { margin-right: 12rpx; }
+.wb-nav-next { margin-left: 12rpx; }
+.wb-nav-round {
+    flex: 0 0 190rpx;
+    text-align: center;
+    padding: 0 6rpx;
+    font-size: 19rpx;
+    color: var(--wb-sub);
+    line-height: 1.4;
+}
+.wb-nav-round-on { color: var(--wb-mint); font-weight: 700; }
+
+.wb-grades { display: flex; margin: 0 0 16rpx; }
+.wb-grade {
+    flex: 1;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 88rpx;
+    margin: 0 12rpx;
+    border-radius: 24rpx;
+    font-size: 27rpx;
+    font-weight: 700;
+}
+.wb-grade:first-child { margin-left: 0; }
+.wb-grade:last-child { margin-right: 0; }
+.wb-grade-no { background: #fff0e9; color: #d96a45; }
+.wb-grade-mid { background: #fff5dd; color: #b38117; }
+.wb-grade-yes { background: linear-gradient(118deg, var(--wb-brand) 0%, var(--wb-brand-2) 100%); color: #ffffff; box-shadow: 0 12rpx 26rpx var(--wb-glow-a); }
+
+.wb-chop-btn {
+    box-sizing: border-box;
+    height: 88rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20rpx;
+    border-radius: 24rpx;
+    background: var(--wb-card);
+    border: 1rpx solid var(--wb-line);
+    color: var(--wb-coral);
+    font-size: 25rpx;
+    font-weight: 700;
+}
+
+.wb-done { padding: 50rpx 34rpx; }
+.wb-done-btn { margin-top: 34rpx; }
+
+/* ---- 快速复习小卡 ---- */
+.wb-review-note { padding: 30rpx; margin-bottom: 26rpx; }
+.wb-review-title { display: block; font-size: 32rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-review-desc { display: block; margin-top: 12rpx; font-size: 24rpx; line-height: 1.8; color: var(--wb-sub); }
+.wb-review-meta { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
+.wb-review-meta .n-chip { margin: 0 12rpx 8rpx 0; }
+
+.wb-qcard { padding: 26rpx 28rpx; margin-bottom: 18rpx; }
+.wb-qcard-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.wb-qcard-word { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.wb-qw { font-size: 38rpx; font-weight: 800; color: var(--wb-ink); word-break: break-all; }
+.wb-qph { margin-top: 6rpx; font-size: 22rpx; color: var(--wb-sub); }
+.wb-qfrom { flex-shrink: 0; margin-left: 16rpx; padding: 6rpx 16rpx; border-radius: 999rpx; background: var(--wb-soft); color: var(--wb-brand); font-size: 20rpx; font-weight: 700; }
+.wb-qfrom-nb { background: #e4f7f1; color: #21977f; }
+.wb-qcard-foot { display: flex; align-items: center; margin-top: 18rpx; }
+.wb-qdue { font-size: 21rpx; color: var(--wb-sub); flex: 1; }
+.wb-qspeak { font-size: 22rpx; color: var(--wb-brand); margin-right: 20rpx; font-weight: 700; }
+.wb-qtoggle { font-size: 22rpx; font-weight: 700; color: var(--wb-brand-2); }
+.wb-qmean {
+    margin-top: 18rpx;
+    padding: 20rpx 22rpx;
+    border-radius: 18rpx;
+    background: var(--wb-soft);
+    font-size: 26rpx;
+    line-height: 1.75;
+    color: var(--wb-ink);
+    animation: wb-fade-in 0.2s ease-out;
+}
+
+/* ---- 文章推荐 ---- */
+.wb-reco { padding: 26rpx 28rpx; margin-bottom: 20rpx; }
+.wb-reco-top { display: flex; align-items: center; }
+.wb-reco-num { font-size: 32rpx; font-weight: 800; border-radius: 22rpx; }
+.wb-reco-main { flex: 1; margin-left: 20rpx; display: flex; flex-direction: column; min-width: 0; }
+.wb-reco-title { font-size: 27rpx; font-weight: 700; color: var(--wb-ink); line-height: 1.5; }
+.wb-reco-sub { margin-top: 6rpx; font-size: 21rpx; color: var(--wb-sub); }
+.wb-reco-arrow { font-size: 42rpx; color: var(--wb-sub); font-weight: 300; }
+.wb-reco-words { display: flex; flex-wrap: wrap; margin-top: 18rpx; }
+.wb-reco-words .n-chip { margin: 0 10rpx 8rpx 0; }
+.wb-reco-hint { display: block; margin-top: 12rpx; font-size: 21rpx; color: var(--wb-sub); }
+
+.wb-empty { padding: 50rpx 34rpx; }
+.wb-empty-btn { margin-top: 34rpx; }
+
+/* ---- 说明面板：口径集中在这里，不在正文里展示 ---- */
+.wb-mask, .wb-pet-mask {
+    position: fixed;
+    left: 0; right: 0; top: 0; bottom: 0;
+    z-index: 60;
+    background: rgba(28, 36, 68, 0.32);
+}
+.wb-info {
+    position: fixed;
+    z-index: 61;
+    left: 40rpx; right: 40rpx;
+    top: 50%;
+    transform: translateY(-50%);
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 36rpx 34rpx;
+}
+.wb-info-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
+.wb-info-title { font-size: 30rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-info-close { font-size: 42rpx; line-height: 1; color: var(--wb-sub); padding: 0 8rpx; }
+.wb-info-p { display: block; margin-top: 16rpx; font-size: 23rpx; line-height: 1.8; color: var(--wb-sub); }
+
+/* ---- 可全屏拖动的吉祥物（系统头像） ---- */
+.wb-pet {
+    position: fixed;
+    z-index: 80;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 3rpx solid rgba(255, 255, 255, 0.92);
+    background: var(--wb-card);
+    box-shadow: 0 10rpx 28rpx rgba(32, 44, 88, 0.26);
+    overflow: hidden;
+    opacity: 0.96;
+}
+.wb-pet-on { box-shadow: 0 12rpx 34rpx var(--wb-glow-a); opacity: 1; }
+.wb-pet-art { width: 100%; height: 100%; display: block; }
+
+.wb-pet-menu {
+    position: fixed;
+    z-index: 81;
+    width: 176px;
+    box-sizing: border-box;
+    padding: 26rpx 24rpx 20rpx;
+    border-radius: 30rpx;
+}
+.wb-menu-head { display: flex; flex-direction: column; margin-bottom: 20rpx; }
+.wb-menu-name { font-size: 28rpx; font-weight: 800; color: var(--wb-ink); }
+.wb-menu-tip { margin-top: 6rpx; font-size: 20rpx; color: var(--wb-sub); }
+.wb-menu-grid { display: flex; flex-wrap: wrap; }
+.wb-menu-item {
+    width: calc(50% - 10rpx);
+    box-sizing: border-box;
+    margin: 0 10rpx 12rpx 0;
+    padding: 18rpx 0;
+    border-radius: 22rpx;
+    background: var(--wb-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.wb-menu-item:nth-child(2n) { margin-right: 0; }
+.wb-menu-on { background: linear-gradient(118deg, var(--wb-brand) 0%, var(--wb-brand-2) 100%); }
+.wb-menu-icon { font-size: 30rpx; font-weight: 800; color: var(--wb-brand); }
+.wb-menu-label { margin-top: 6rpx; font-size: 21rpx; font-weight: 700; color: var(--wb-ink); }
+.wb-menu-on .wb-menu-icon, .wb-menu-on .wb-menu-label { color: #ffffff; }
+.wb-menu-divider { height: 2rpx; background: var(--wb-line); margin: 6rpx 0 18rpx; }
+.wb-menu-sub { display: block; font-size: 21rpx; font-weight: 700; color: var(--wb-sub); margin-bottom: 14rpx; }
+.wb-theme-row { display: flex; align-items: center; }
+.wb-theme-dot {
+    flex: 1;
+    height: 52rpx;
+    margin: 0 8rpx;
+    border-radius: 18rpx;
+    border: 3rpx solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.wb-theme-dot:first-child { margin-left: 0; }
+.wb-theme-dot:last-child { margin-right: 0; }
+.wb-theme-on { border-color: var(--wb-ink); }
+.wb-theme-check { font-size: 24rpx; font-weight: 800; color: #ffffff; }
+.wb-menu-foot { margin-top: 22rpx; padding-top: 18rpx; border-top: 2rpx solid var(--wb-line); font-size: 21rpx; font-weight: 700; color: var(--wb-brand); text-align: center; }

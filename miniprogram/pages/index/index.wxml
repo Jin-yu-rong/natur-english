@@ -1,0 +1,183 @@
+<view class="page-wrap home">
+
+    <view class="greet">
+        <view class="deco deco-a"></view>
+        <view class="deco deco-b"></view>
+        <text class="date-badge">{{dateText}} · {{weekday}}</text>
+        <text class="greet-title">{{greeting}}</text>
+        <text class="greet-sub">每天一篇短文，慢慢读，读懂为止。</text>
+    </view>
+
+    <view class="cloud-hint cloud-hint-{{dailyState}}">
+        <view class="cloud-dot"></view>
+        <text>{{dailyHint}}</text>
+    </view>
+
+    <view class="cloud-diagnosis" wx:if="{{dailyDetail}}">
+        <text class="diagnosis-title">{{dailyErrorTitle}}</text>
+        <text class="diagnosis-detail" selectable="true">{{dailyDetail}}</text>
+        <text class="diagnosis-fix" selectable="true">{{dailyFix}}</text>
+        <text class="diagnosis-meta" selectable="true">{{dailyMeta}}</text>
+        <text class="diagnosis-report" selectable="true">{{dailyReport}}</text>
+        <text class="diagnosis-tip">长按可复制</text>
+        <view class="diagnosis-retry" bindtap="retrySync">重试云端同步</view>
+    </view>
+
+    <view class="today card" wx:if="{{today}}">
+        <view class="today-band" style="background: {{today.color}}">
+            <text class="band-label">{{today.isCloud ? '今日 · 联网更新' : '今日新文章'}}</text>
+            <text class="band-date">{{today.date}}</text>
+        </view>
+        <view class="today-body">
+            <view class="tag-row">
+                <text class="pill topic-pill" style="color: {{today.color}}; background: {{today.tint}}">{{today.topic}}</text>
+                <text class="pill level-pill">{{today.level}}</text>
+            </view>
+            <text class="today-title">{{today.title}}</text>
+            <text class="today-title-zh">{{today.titleZh}}</text>
+            <text class="today-excerpt">{{today.excerpt}}…</text>
+            <view class="meta-row">
+                <text class="meta">{{today.wordCount}} 词</text>
+                <text class="meta-dot">·</text>
+                <text class="meta">约 {{today.readMinutes}} 分钟</text>
+                <text class="meta-dot">·</text>
+                <text class="meta">{{today.paragraphCount}} 段对照译文</text>
+            </view>
+            <button class="primary-button today-button" data-id="{{today.id}}" bindtap="goReader">开始阅读</button>
+            <view class="today-tips">
+                <text class="tip">可开翻译</text>
+                <text class="tip">可听朗读</text>
+                <text class="tip">点词收藏</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="quick-grid">
+        <view class="quick card" bindtap="goSearch">
+            <view class="quick-icon quick-blue">词</view>
+            <text class="quick-title">按单词找文章</text>
+            <text class="quick-desc">看看它出现在哪几篇</text>
+        </view>
+        <view class="quick card quick-second" bindtap="goWords">
+            <view class="quick-icon quick-green">本</view>
+            <text class="quick-title">我的生词本</text>
+            <text class="quick-desc">已收藏 {{savedCount}} 个词</text>
+        </view>
+    </view>
+
+    <view class="exam-entry" bindtap="goExam">
+        <view class="exam-entry-deco"></view>
+        <view class="exam-entry-left">
+            <text class="exam-entry-tag">真题专题</text>
+            <text class="exam-entry-title">英语一 · 历年真题</text>
+            <text class="exam-entry-sub">17 年 · 68 篇 · 340 题 · 答案与逐题讲解</text>
+        </view>
+        <view class="exam-entry-right">
+            <text class="exam-entry-num">17</text>
+            <text class="exam-entry-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="exam-entry cet4-entry" bindtap="goCet4">
+        <view class="exam-entry-deco"></view>
+        <view class="exam-entry-left">
+            <text class="exam-entry-tag">四级专题</text>
+            <text class="exam-entry-title">CET-4 · 仔细阅读</text>
+            <text class="exam-entry-sub">2015–2026 · 26 考次 · 140 篇 · 700 题 · 答案与逐题讲解</text>
+        </view>
+        <view class="exam-entry-right">
+            <text class="exam-entry-num">26</text>
+            <text class="exam-entry-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="exam-entry cet6-entry" bindtap="goCet6">
+        <view class="exam-entry-deco"></view>
+        <view class="exam-entry-left">
+            <text class="exam-entry-tag">六级专题</text>
+            <text class="exam-entry-title">CET-6 · 仔细阅读</text>
+            <text class="exam-entry-sub">2015–2026 · 26 考次 · 140 篇 · 700 题 · 答案与逐题讲解</text>
+        </view>
+        <view class="exam-entry-right">
+            <text class="exam-entry-num">26</text>
+            <text class="exam-entry-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="exam-entry collection-entry" bindtap="goTopics">
+        <view class="exam-entry-deco"></view>
+        <view class="exam-entry-left">
+            <text class="exam-entry-tag">主题专题</text>
+            <text class="exam-entry-title">往期文章 · 按主题读</text>
+            <text class="exam-entry-sub">按方向串成一条线 · 每天自动多一篇</text>
+        </view>
+        <view class="exam-entry-right">
+            <text class="exam-entry-num">{{topicTotal}}</text>
+            <text class="exam-entry-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="study card">
+        <view class="study-head">
+            <text class="study-title">今天的学习</text>
+            <text class="study-sub">{{streakText}}</text>
+        </view>
+        <view class="study-stats">
+            <view class="study-stat">
+                <text class="study-num">{{readCount}}</text>
+                <text class="study-label">已读文章</text>
+            </view>
+            <view class="study-line"></view>
+            <view class="study-stat">
+                <text class="study-num">{{dueCount}}</text>
+                <text class="study-label">待复习</text>
+            </view>
+            <view class="study-line"></view>
+            <view class="study-stat">
+                <text class="study-num">{{reviewedTotal}}</text>
+                <text class="study-label">复习次数</text>
+            </view>
+        </view>
+        <view class="study-actions">
+            <view class="study-btn study-btn-main" bindtap="goReview">{{reviewBtnText}}</view>
+        </view>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">往期文章</text>
+        <text class="section-hint">{{archiveShownCount}} 篇 · {{topicFilterName}}</text>
+    </view>
+
+    <scroll-view class="topic-chips" scroll-x="true">
+        <view class="topic-chips-inner">
+            <view class="tchip {{item.id === topicFilter ? 'tchip-on' : ''}}"
+                  wx:for="{{topicChips}}" wx:key="id"
+                  data-id="{{item.id}}" bindtap="onTopicChip"
+                  style="background: {{item.id === topicFilter ? item.color : '#ffffff'}}; border-color: {{item.id === topicFilter ? item.color : '#e4eaf4'}}">
+                <text>{{item.name}}</text>
+                <text class="tchip-num">{{item.count}}</text>
+            </view>
+        </view>
+    </scroll-view>
+
+    <view class="archive card" wx:if="{{archiveShownCount > 0}}">
+        <view class="archive-item {{idx === archiveShownCount - 1 ? 'archive-last' : ''}}" wx:for="{{archiveShown}}" wx:for-index="idx" wx:key="id" data-id="{{item.id}}" bindtap="goReader">
+            <view class="archive-dot" style="background: {{item.color}}"></view>
+            <view class="archive-main">
+                <text class="archive-title">{{item.title}}</text>
+                <text class="archive-sub">{{item.titleZh}}</text>
+            </view>
+            <view class="archive-right">
+                <text class="archive-date">{{item.dateShort}}</text>
+                <text class="archive-topic" style="color: {{item.color}}; background: {{item.tint}}">{{item.topic}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="topic-empty card" wx:if="{{archiveShownCount === 0}}">
+        <text class="topic-empty-title">这个专题的往期文章还在攒</text>
+        <text class="topic-empty-desc">今天的新文章可能就属于它，去「主题专题」里看看全貌吧。</text>
+    </view>
+
+    <view class="footer-note">每日更新 · 离线可读</view>
+</view>
